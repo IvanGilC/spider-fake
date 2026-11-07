@@ -59,3 +59,9 @@ ExportedObj/
 
 # Los .meta de Assets SIEMPRE se versionan
 !/[Aa]ssets/**/*.meta
+
+# =========================
+# Basura de sincronización (limpiada en Fase 0)
+# =========================
+*.private.*
+*.private.0
