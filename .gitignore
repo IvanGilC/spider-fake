@@ -1,0 +1,61 @@
+# =========================
+# Unity - carpetas generadas
+# =========================
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# =========================
+# Unity - archivos generados
+# =========================
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+
+# =========================
+# Builds
+# =========================
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# =========================
+# Crashlytics
+# =========================
+crashlytics-build.properties
+
+# =========================
+# IDE / sistema operativo
+# =========================
+.vs/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+ExportedObj/
+.consulo/
+
+# Los .meta de Assets SIEMPRE se versionan
+!/[Aa]ssets/**/*.meta
