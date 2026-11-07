@@ -148,6 +148,21 @@ public class VenomControler : MonoBehaviour
     public GameObject pincho1;
     public GameObject pincho2;
 
+    private void Awake()
+    {
+        ResetProgress();
+    }
+
+    private static void ResetProgress()
+    {
+        lifes = 6;
+        startFight = false;
+        startTareas = false;
+        mv_venom = false;
+        mv_venom_defeat = false;
+        immortality = false;
+    }
+
     void Start()
     {
 
@@ -264,7 +279,7 @@ public class VenomControler : MonoBehaviour
 
     void Update()
     {
-        if (startFight || Input.GetKeyDown(KeyCode.S))
+        if (startFight)
         {
 
             //if (Input.GetKeyDown(KeyCode.E)) { lifes = 5; }
@@ -396,11 +411,8 @@ public class VenomControler : MonoBehaviour
 
     private void RestartPositions()
     {
-        lifes = 6;
-        startFight = false;
-        startTareas = true;
+        ResetProgress();
 
-        mv_venom = false;
         atacks[0] = false;
         atacks[1] = false;
         atacks[2] = false;
@@ -443,7 +455,10 @@ public class VenomControler : MonoBehaviour
         bola5.transform.position = posInicial_bola5;
         pincho1.transform.position = posInicial_pincho1;
         pincho2.transform.position = posInicial_pincho2;
-        campana.transform.position = posInicial_campana;
+        if (campana != null)
+        {
+            campana.transform.position = posInicial_campana;
+        }
 
         CampanaControler.RestartPosition();
     }
@@ -699,7 +714,7 @@ public class VenomControler : MonoBehaviour
         }
         else
         {
-            pincho1.transform.position = Vector2.MoveTowards(pincho1.transform.position, posInicial_pincho1, velocidad_bolas * Time.deltaTime);
+            pincho1.transform.position = Vector2.MoveTowards(pincho1.transform.position, posInicial_pincho1, velocidad_pinchos * Time.deltaTime);
         }
     }
     private void AtackPincho2()
@@ -711,7 +726,7 @@ public class VenomControler : MonoBehaviour
         }
         else
         {
-            pincho2.transform.position = Vector2.MoveTowards(pincho2.transform.position, posInicial_pincho2, velocidad_bolas * Time.deltaTime);
+            pincho2.transform.position = Vector2.MoveTowards(pincho2.transform.position, posInicial_pincho2, velocidad_pinchos * Time.deltaTime);
         }
     }
 }

@@ -7,11 +7,10 @@ using UnityEngine;
 
 public class Player1 : MonoBehaviour
 {
-    public enum States { Idle, Walk, Jump, Climb, Swing, Attack };
+    public enum States { Idle, Walk, Jump, Climb, Swing };
     public States mState;
     Rigidbody2D rb;
     public Vector2 speed;
-    Boolean atacar = false;
     public float moveX, moveY;
     public float gravedadInicial;
     public float maxSpeed;
@@ -95,11 +94,7 @@ public class Player1 : MonoBehaviour
         switch (mState)
         {
             case States.Idle:
-                if (atacar && Input.GetKeyDown("z"))
-                {
-                    mState = States.Attack;
-                }
-                else if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
+                if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
                 }
@@ -114,11 +109,7 @@ public class Player1 : MonoBehaviour
                 break;
 
             case States.Walk:
-                if (atacar && Input.GetKeyDown("z"))
-                {
-                    mState = States.Attack;
-                }
-                else if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
+                if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
                 }
@@ -133,11 +124,7 @@ public class Player1 : MonoBehaviour
                 break;
 
             case States.Jump:
-                if (atacar && Input.GetKeyDown("z"))
-                {
-                    mState = States.Attack;
-                }
-                else if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
+                if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
                 }
@@ -179,11 +166,7 @@ public class Player1 : MonoBehaviour
                 {
                     lineRend.enabled = false;
                     springJoint.enabled = false;
-                    if (atacar && Input.GetKeyDown("z"))
-                    {
-                        mState = States.Attack;
-                    }
-                    else if (rb.velocity.y != 0.0f)
+                    if (rb.velocity.y != 0.0f)
                     {
                         mState = States.Jump;
                     }
@@ -198,20 +181,6 @@ public class Player1 : MonoBehaviour
                 }
                 break;
 
-            case States.Attack:
-                if (rb.velocity.y != 0.0f)
-                {
-                    mState = States.Jump;
-                }
-                else if (rb.velocity.y == 0.0f && rb.velocity.x == 0.0f)
-                {
-                    mState = States.Idle;
-                }
-                else if (rb.velocity.y == 0.0f && rb.velocity.x != 0.0f)
-                {
-                    mState = States.Walk;
-                }
-                break;
         }
 
         switch (mState)
@@ -340,10 +309,6 @@ public class Player1 : MonoBehaviour
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
                 }
 
-
-                break;
-
-            case States.Attack:
 
                 break;
         }
