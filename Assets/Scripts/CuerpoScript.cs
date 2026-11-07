@@ -23,17 +23,17 @@ public class CuerpoScript : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.tag == "Checkpoint")
+        if(collision.tag == "Checkpoint" && playerScript != null)
         {
             playerScript.guardarCheckpoint(collision.transform.position);
         }
 
-        if (collision.tag == "Carretera")
+        if (collision.tag == "Carretera" && gameController != null)
         {
             gameController.establecerLuz(true);
         }
 
-        if (collision.tag == "Coleccionable")
+        if (collision.tag == "Coleccionable" && gameController != null)
         {
             gameController.coleccionableTake();
             Destroy(collision.gameObject);
@@ -42,7 +42,7 @@ public class CuerpoScript : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.tag == "Carretera")
+        if (collision.tag == "Carretera" && gameController != null)
         {
             gameController.establecerLuz(false);
         }

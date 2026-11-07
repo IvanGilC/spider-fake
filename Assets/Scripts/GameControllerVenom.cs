@@ -6,8 +6,6 @@ public class GameControllerVenom : MonoBehaviour
 {
    
 
-    GameObject coche;
-    Transform spawnCoche;
     GameObject luzGlobal;
     CameraController cameraController;
     float minIntensity;
@@ -29,23 +27,45 @@ public class GameControllerVenom : MonoBehaviour
     public void establecerLuz(bool luzBool)
     {
         bajar = luzBool;
+
+        if (luzGlobal == null)
+        {
+            return;
+        }
+
         UnityEngine.Rendering.Universal.Light2D luz = luzGlobal.GetComponent<UnityEngine.Rendering.Universal.Light2D>();
+        if (luz == null)
+        {
+            return;
+        }
+
         if (bajar)
         {
             bajarLuz();
-            cameraController.menosVision();
+            if (cameraController != null)
+            {
+                cameraController.menosVision();
+            }
         }
         else
         {
             resetLuz();
-            cameraController.restartVision();
+            if (cameraController != null)
+            {
+                cameraController.restartVision();
+            }
         }
     }
 
     private void bajarLuz()
     {
+        if (luzGlobal == null)
+        {
+            return;
+        }
+
         UnityEngine.Rendering.Universal.Light2D luz = luzGlobal.GetComponent<UnityEngine.Rendering.Universal.Light2D>();
-        if (luz.intensity > minIntensity && bajar)
+        if (luz != null && luz.intensity > minIntensity && bajar)
         {
             luz.intensity -= 0.02f;
             Invoke("bajarLuz", 0.1f);
@@ -53,8 +73,13 @@ public class GameControllerVenom : MonoBehaviour
     }
     private void resetLuz()
     {
+        if (luzGlobal == null)
+        {
+            return;
+        }
+
         UnityEngine.Rendering.Universal.Light2D luz = luzGlobal.GetComponent<UnityEngine.Rendering.Universal.Light2D>();
-        if (luz.intensity < 1 && !bajar)
+        if (luz != null && luz.intensity < 1 && !bajar)
         {
             luz.intensity += 0.02f;
             Invoke("resetLuz", 0.1f);
@@ -64,21 +89,35 @@ public class GameControllerVenom : MonoBehaviour
     //Metodo que restablece la camara
     public void restartVision()
     {
-        cameraController.restartVision();
+        if (cameraController != null)
+        {
+            cameraController.restartVision();
+        }
     }
 
     public void restartOffset()
     {
-        cameraController.restartOffset();
+        if (cameraController != null)
+        {
+            cameraController.restartOffset();
+        }
     }
     public void restartShake()
     {
-        cameraController.restartShake();
+        if (cameraController != null)
+        {
+            cameraController.restartShake();
+        }
     }
 
     //Metodo que cambia la vista de la camara
     public void changeLookCamera(string motivo, bool wait)
     {
+        if (cameraController == null)
+        {
+            return;
+        }
+
         //Dentro de la funcion seleccionamos la cantidad de offset a aplicar
         if (motivo == "up")
         {
@@ -95,13 +134,17 @@ public class GameControllerVenom : MonoBehaviour
 
     public void balanceoCamera()
     {
-        cameraController.balanceoCamera();
+        if (cameraController != null)
+        {
+            cameraController.balanceoCamera();
+        }
     }
 
     public void caidaCamera()
     {
-        cameraController.caidaCamera();
+        if (cameraController != null)
+        {
+            cameraController.caidaCamera();
+        }
     }
 }
-
-

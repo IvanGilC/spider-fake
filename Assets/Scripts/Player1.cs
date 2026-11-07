@@ -15,7 +15,7 @@ public class Player1 : MonoBehaviour
     public float gravedadInicial;
     public float maxSpeed;
     Vector2 velocidad = Vector2.zero;
-    GameController gameController;
+    float nextDeathTime;
 
     //Variables para balanceo
     private LineRenderer lineRend;
@@ -23,11 +23,6 @@ public class Player1 : MonoBehaviour
     public GameObject nodo;
     public Vector2 speedSwing;
     public Transform firePoint;
-
-    //Variables para mirada
-    bool ready, wait;
-    String motivo;
-    float startTime, pressTime, countdown;
 
     Animator s_animator;
 
@@ -38,7 +33,6 @@ public class Player1 : MonoBehaviour
     //Respawn y Checkpoints
     Vector2 respawnPoint;
 
-    Botones botonScript;
     /*//Variables de salto
     [Header("Salto")]
     [SerializeField] private float fuerzaDeSalto;
@@ -50,7 +44,6 @@ public class Player1 : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        gameController = FindObjectOfType(typeof(GameController)) as GameController;
         mState = States.Idle;
         rb = GetComponent<Rigidbody2D>();
         boxColl = GetComponentInChildren<BoxCollider2D>();
@@ -60,16 +53,9 @@ public class Player1 : MonoBehaviour
         lineRend = GetComponent<LineRenderer>();
         springJoint = GetComponent<SpringJoint2D>();
 
-        botonScript = FindObjectOfType(typeof(Botones)) as Botones;
-
         lineRend.enabled = false;
         springJoint.enabled = false;
         nodo = null;
-
-        //mirada
-        countdown = 2.0f;
-        ready = false;
-        wait = false;
 
         //Respawn
         respawnPoint = transform.position;
@@ -166,6 +152,9 @@ public class Player1 : MonoBehaviour
                 {
                     lineRend.enabled = false;
                     springJoint.enabled = false;
+                    springJoint.connectedBody = null;
+                    quitarNodo();
+
                     if (rb.velocity.y != 0.0f)
                     {
                         mState = States.Jump;
@@ -197,34 +186,6 @@ public class Player1 : MonoBehaviour
                 }
 
                 rb.velocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.velocity.y);
-
-                //Mirar hacia abajo o hacia arriba
-                if ((Input.GetKeyDown("down") && !ready))
-                {
-                    startTime = Time.time;
-                    pressTime = startTime + countdown;
-                    ready = true;
-                    motivo = "down";
-                }
-
-                if ((Input.GetKeyDown("up") && !ready))
-                {
-                    startTime = Time.time;
-                    pressTime = startTime + countdown;
-                    ready = true;
-                    motivo = "up";
-                }
-
-                if ((Input.GetKeyUp("down") || Input.GetKeyUp("up")))
-                {
-                    ready = false;
-                    wait = false;
-                }
-
-                if (Time.time >= pressTime && ready && !wait)
-                {
-                    wait = true;
-                }
                 break;
 
             case States.Walk:
@@ -288,7 +249,16 @@ public class Player1 : MonoBehaviour
                 break;
 
             case States.Swing:
+                if (nodo == null)
+                {
+                    lineRend.enabled = false;
+                    springJoint.enabled = false;
+                    springJoint.connectedBody = null;
+                    mState = States.Jump;
+                    break;
+                }
 
+                s_animator.SetInteger("State", 5);
                 lineRend.enabled = true;
                 springJoint.enabled = true;
 
@@ -306,7 +276,10 @@ public class Player1 : MonoBehaviour
                 {
                     lineRend.enabled = false;
                     springJoint.enabled = false;
+                    springJoint.connectedBody = null;
+                    quitarNodo();
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
+                    mState = States.Jump;
                 }
 
 
@@ -327,7 +300,7 @@ public class Player1 : MonoBehaviour
 
         if (collision.gameObject.tag == "Victoria")
         {
-            botonScript.Fin();
+            Botones.CargarEscena(Botones.FinalSceneName);
         }
     }
 
@@ -349,6 +322,11 @@ public class Player1 : MonoBehaviour
 
     public void guardarNodo(GameObject nodoNuevo)
     {
+        if (nodoNuevo == null)
+        {
+            return;
+        }
+
         nodo = nodoNuevo;
     }
 
@@ -357,8 +335,28 @@ public class Player1 : MonoBehaviour
         nodo = null;
     }
 
+    public void ReiniciarEstado()
+    {
+        mState = States.Idle;
+        rb.velocity = Vector2.zero;
+        rb.gravityScale = gravedadInicial;
+
+        lineRend.enabled = false;
+        springJoint.enabled = false;
+        springJoint.connectedBody = null;
+        quitarNodo();
+    }
+
     private void muerteJugador()
     {
+        if (Time.time < nextDeathTime)
+        {
+            return;
+        }
+
+        nextDeathTime = Time.time + 0.5f;
+
+        ReiniciarEstado();
         transform.position = respawnPoint;
     }
 

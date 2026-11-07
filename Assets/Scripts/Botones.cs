@@ -48,7 +48,7 @@ public class Botones : MonoBehaviour
 #endif
     }
 
-    private static void CargarEscena(string nombreEscena)
+    public static void CargarEscena(string nombreEscena)
     {
         if (!Application.CanStreamedLevelBeLoaded(nombreEscena))
         {

@@ -26,7 +26,7 @@ public class Brazos1 : MonoBehaviour
         if (collision.tag == "Nodo")
         {
             numeroNodos++;
-            if (playerScript.mState != Player1.States.Swing)
+            if (playerScript != null && playerScript.mState != Player1.States.Swing)
             {
                 playerScript.guardarNodo(collision.gameObject);
             }
@@ -35,7 +35,7 @@ public class Brazos1 : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if (numeroNodos == 1 && collision.tag == "Nodo" && playerScript.mState != Player1.States.Swing)
+        if (playerScript != null && numeroNodos == 1 && collision.tag == "Nodo" && playerScript.mState != Player1.States.Swing)
         {
             playerScript.guardarNodo(collision.gameObject);
         }
@@ -47,7 +47,7 @@ public class Brazos1 : MonoBehaviour
         {
             numeroNodos--;
             //Si pierde la colision con un nodo, y no se esta balanceando actualmente, quitamos ese nodo
-            if (!Input.GetKey("c") && numeroNodos == 0)
+            if (playerScript != null && !Input.GetKey("c") && numeroNodos == 0)
             {
                 playerScript.quitarNodo();
             }

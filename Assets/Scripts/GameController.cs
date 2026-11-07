@@ -25,17 +25,49 @@ public class GameController : MonoBehaviour
     void Start()
     {
         coche = (GameObject)Resources.Load("Prefabs/Coche", typeof(GameObject));
-        spawnCoche = GameObject.FindGameObjectWithTag("SpawnCoche").transform;
+
+        GameObject spawn = GameObject.FindGameObjectWithTag("SpawnCoche");
+        if (spawn != null)
+        {
+            spawnCoche = spawn.transform;
+        }
+        else
+        {
+            Debug.LogWarning("[GameController] No se encontró ningún objeto con la etiqueta SpawnCoche.");
+        }
+
         luzGlobal = GameObject.Find("LuzGlobal");
+        if (luzGlobal == null)
+        {
+            Debug.LogWarning("[GameController] No se encontró LuzGlobal.");
+        }
+
         minIntensity = 0f;
         cameraController = FindObjectOfType(typeof(CameraController)) as CameraController;
+        if (cameraController == null)
+        {
+            Debug.LogWarning("[GameController] No se encontró CameraController.");
+        }
+
         patronCoches();
         numMuertes = 0;
         numColeccionables = 0;
-        muertes.text = "";
-        coleccionables.text = "";
+
+        if (muertes != null)
+        {
+            muertes.text = "";
+        }
+
+        if (coleccionables != null)
+        {
+            coleccionables.text = "";
+        }
 
         controlAudio = GetComponent<AudioSource>();
+        if (controlAudio == null)
+        {
+            Debug.LogWarning("[GameController] No hay AudioSource para reproducir los sonidos del juego.");
+        }
     }
 
     // Update is called once per frame
@@ -46,6 +78,11 @@ public class GameController : MonoBehaviour
 
     private void patronCoches()
     {
+        if (coche == null || spawnCoche == null)
+        {
+            return;
+        }
+
         Instantiate(coche, spawnCoche.position, Quaternion.identity);
         Invoke("patronCoches", Random.Range(0.2f,1.5f));
     }
@@ -53,23 +90,45 @@ public class GameController : MonoBehaviour
     public void establecerLuz(bool luzBool)
     {
         bajar = luzBool;
+
+        if (luzGlobal == null)
+        {
+            return;
+        }
+
         Light2D luz = luzGlobal.GetComponent<Light2D>();
+        if (luz == null)
+        {
+            return;
+        }
+
         if (bajar)
         {
             bajarLuz();
-            cameraController.menosVision();
+            if (cameraController != null)
+            {
+                cameraController.menosVision();
+            }
         }
         else
         {
             resetLuz();
-            cameraController.restartVision();
+            if (cameraController != null)
+            {
+                cameraController.restartVision();
+            }
         }
     }
 
     private void bajarLuz()
     {
+        if (luzGlobal == null)
+        {
+            return;
+        }
+
         Light2D luz = luzGlobal.GetComponent<Light2D>();
-        if(luz.intensity > minIntensity && bajar)
+        if (luz != null && luz.intensity > minIntensity && bajar)
         {
             luz.intensity -= 0.02f;
             Invoke("bajarLuz", 0.1f);
@@ -77,8 +136,13 @@ public class GameController : MonoBehaviour
     }
     private void resetLuz()
     {
+        if (luzGlobal == null)
+        {
+            return;
+        }
+
         Light2D luz = luzGlobal.GetComponent<Light2D>();
-        if (luz.intensity < 1 && !bajar)
+        if (luz != null && luz.intensity < 1 && !bajar)
         {
             luz.intensity += 0.02f;
             Invoke("resetLuz", 0.1f);
@@ -88,21 +152,35 @@ public class GameController : MonoBehaviour
     //Metodo que restablece la camara
     public void restartVision()
     {
-        cameraController.restartVision();
+        if (cameraController != null)
+        {
+            cameraController.restartVision();
+        }
     }
 
     public void restartOffset()
     {
-        cameraController.restartOffset();
+        if (cameraController != null)
+        {
+            cameraController.restartOffset();
+        }
     }
     public void restartShake()
     {
-        cameraController.restartShake();
+        if (cameraController != null)
+        {
+            cameraController.restartShake();
+        }
     }
 
     //Metodo que cambia la vista de la camara
     public void changeLookCamera(string motivo, bool wait)
     {
+        if (cameraController == null)
+        {
+            return;
+        }
+
         //Dentro de la funcion seleccionamos la cantidad de offset a aplicar
         if (motivo == "up")
         {
@@ -119,31 +197,49 @@ public class GameController : MonoBehaviour
 
     public void balanceoCamera()
     {
-        cameraController.balanceoCamera();
+        if (cameraController != null)
+        {
+            cameraController.balanceoCamera();
+        }
     }
 
     public void caidaCamera()
     {
-        cameraController.caidaCamera();
+        if (cameraController != null)
+        {
+            cameraController.caidaCamera();
+        }
     }
 
     public void muerteJugador()
     {
         numMuertes++;
-        muertes.text = numMuertes.ToString();
+        if (muertes != null)
+        {
+            muertes.text = numMuertes.ToString();
+        }
+
         ejecutarAudio(2, 0.07f);
     }
 
     public void coleccionableTake()
     {
         numColeccionables++;
-        coleccionables.text = numColeccionables.ToString();
+        if (coleccionables != null)
+        {
+            coleccionables.text = numColeccionables.ToString();
+        }
+
         ejecutarAudio(1, 0.05f);
     }
 
     public void ejecutarAudio(int indice, float volumen)
     {
+        if (controlAudio == null || audios == null || indice < 0 || indice >= audios.Length || audios[indice] == null)
+        {
+            return;
+        }
+
         controlAudio.PlayOneShot(audios[indice], volumen);
     }
 }
-

@@ -18,7 +18,7 @@ public class Player : MonoBehaviour
     Vector2 velocidad = Vector2.zero;
     GameController gameController;
     public GameController gameController2;
-    bool murio = false;
+    float nextDeathTime;
 
     //Audios
     AudioSource correr, viento;
@@ -46,9 +46,6 @@ public class Player : MonoBehaviour
     //Respawn y Checkpoints
     Vector2 respawnPoint;
 
-    //Botones
-    Botones botonScript;
-
     /*//Variables de salto
     [Header("Salto")]
     [SerializeField] private float fuerzaDeSalto;
@@ -62,7 +59,6 @@ public class Player : MonoBehaviour
     {
 
 
-        botonScript = FindObjectOfType(typeof(Botones)) as Botones;
         gameController = FindObjectOfType(typeof(GameController)) as GameController;
         mState = States.Idle;
         rb = GetComponent<Rigidbody2D>();
@@ -144,7 +140,11 @@ public class Player : MonoBehaviour
                 break;
 
             case States.Jump:
-                gameController.restartShake();
+                if (gameController != null)
+                {
+                    gameController.restartShake();
+                }
+
                 if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
@@ -212,9 +212,16 @@ public class Player : MonoBehaviour
             case States.Swing:
                 if (!Input.GetKey("c"))
                 {
-                    gameController.restartVision();
+                    if (gameController != null)
+                    {
+                        gameController.restartVision();
+                    }
+
                     lineRend.enabled = false;
                     springJoint.enabled = false;
+                    springJoint.connectedBody = null;
+                    quitarNodo();
+
                     if (rb.velocity.y != 0.0f)
                     {
                         mState = States.Jump;
@@ -267,12 +274,19 @@ public class Player : MonoBehaviour
                 if ((Input.GetKeyUp("down") || Input.GetKeyUp("up"))){
                     ready = false;
                     wait = false;
-                    gameController.restartOffset();
+                    if (gameController != null)
+                    {
+                        gameController.restartOffset();
+                    }
                 }
 
                 if(Time.time >= pressTime && ready && !wait)
                 {
-                    gameController.changeLookCamera(motivo, wait);
+                    if (gameController != null)
+                    {
+                        gameController.changeLookCamera(motivo, wait);
+                    }
+
                     wait = true;
                 }
                 break;
@@ -315,13 +329,16 @@ public class Player : MonoBehaviour
                 {
                     transform.localScale = new Vector3(Math.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
                 }
-                if(rb.velocity.y < -15)
+                if (gameController != null)
                 {
-                    gameController.caidaCamera();
-                }
-                else
-                {
-                    gameController.restartShake();
+                    if(rb.velocity.y < -15)
+                    {
+                        gameController.caidaCamera();
+                    }
+                    else
+                    {
+                        gameController.restartShake();
+                    }
                 }
                 rb.velocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.velocity.y);
                 break;
@@ -361,6 +378,15 @@ public class Player : MonoBehaviour
                 break;
 
             case States.Swing:
+                if (nodo == null)
+                {
+                    lineRend.enabled = false;
+                    springJoint.enabled = false;
+                    springJoint.connectedBody = null;
+                    mState = States.Jump;
+                    break;
+                }
+
                 s_animator.SetInteger("State", 5);
                 lineRend.enabled = true;
                 springJoint.enabled = true;
@@ -369,7 +395,10 @@ public class Player : MonoBehaviour
                 lineRend.SetPosition(0, firePoint.position);
                 lineRend.SetPosition(1, nodo.transform.position);
 
-                gameController.balanceoCamera();
+                if (gameController != null)
+                {
+                    gameController.balanceoCamera();
+                }
 
                 moveX = Input.GetAxisRaw("Horizontal");
                 if(moveX != 0) {
@@ -380,7 +409,15 @@ public class Player : MonoBehaviour
                 {
                     lineRend.enabled = false;
                     springJoint.enabled = false;
+                    springJoint.connectedBody = null;
+                    quitarNodo();
+                    if (gameController != null)
+                    {
+                        gameController.restartVision();
+                    }
+
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
+                    mState = States.Jump;
                 }
 
 
@@ -403,7 +440,7 @@ public class Player : MonoBehaviour
 
         if (collision.gameObject.tag == "PuretaBoss")
         {
-            botonScript.EscenaFinal();
+            Botones.CargarEscena(Botones.FinalBossSceneName);
         }
     }
 
@@ -421,27 +458,72 @@ public class Player : MonoBehaviour
     public void guardarCheckpoint(Vector2 puntoNuevo)
     {
         respawnPoint = puntoNuevo;
-        gameController.ejecutarAudio(1, 0.05f);
+        if (gameController != null)
+        {
+            gameController.ejecutarAudio(1, 0.05f);
+        }
     }
 
     public void guardarNodo(GameObject nodoNuevo)
     {
+        if (nodoNuevo == null)
+        {
+            return;
+        }
+
         nodo = nodoNuevo;
         spriteRenderer = nodo.GetComponent<SpriteRenderer>();
-        spriteRenderer.color = new Color(0.507f, 0.5283019f, 0.5283019f, 1);
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = new Color(0.507f, 0.5283019f, 0.5283019f, 1);
+        }
     }
 
     public void quitarNodo()
     {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = Color.white;
+        }
+
+        spriteRenderer = null;
         nodo = null;
-        spriteRenderer.color = Color.white;
     }
 
     private void muerteJugador()
     {
+        if (Time.time < nextDeathTime)
+        {
+            return;
+        }
+
+        nextDeathTime = Time.time + 0.5f;
+
+        mState = States.Idle;
+        ready = false;
+        wait = false;
+
+        rb.velocity = Vector2.zero;
+        rb.gravityScale = gravedadInicial;
         transform.position = respawnPoint;
-        murio = false;
-        gameController.muerteJugador();
+
+        lineRend.enabled = false;
+        springJoint.enabled = false;
+        springJoint.connectedBody = null;
+        quitarNodo();
+
+        if (correr != null)
+        {
+            correr.Pause();
+        }
+
+        if (gameController != null)
+        {
+            gameController.restartOffset();
+            gameController.restartVision();
+            gameController.restartShake();
+            gameController.muerteJugador();
+        }
     }
 
     private void crearCorrer()

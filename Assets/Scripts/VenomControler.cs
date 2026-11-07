@@ -434,6 +434,12 @@ public class VenomControler : MonoBehaviour
         atacks[18] = false;
 
         player.transform.position = posInicial_player;
+        Player1 jugador = player.GetComponent<Player1>();
+        if (jugador != null)
+        {
+            jugador.ReiniciarEstado();
+        }
+
         venom.transform.position = posInicial_venom;
         venom_defeat.transform.position = posInicial_venom_defeat;
         inundacion.transform.position = posInicial_inundacion;

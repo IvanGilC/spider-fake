@@ -13,13 +13,24 @@ public class Coches : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        reachPoint = GameObject.FindGameObjectWithTag("ReachPoint").transform;
+        GameObject objetivo = GameObject.FindGameObjectWithTag("ReachPoint");
+        if (objetivo != null)
+        {
+            reachPoint = objetivo.transform;
+        }
+
         gameController = FindObjectOfType<GameController>();
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (reachPoint == null)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+
         transform.position = Vector2.MoveTowards(transform.position, reachPoint.position, speed * Time.deltaTime);
         if(transform.position == reachPoint.position)
         {
@@ -29,7 +40,7 @@ public class Coches : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if(collision.tag == "Player")
+        if(collision.tag == "Player" && gameController != null)
         {
             gameController.ejecutarAudio(0,0.03f);
         }
