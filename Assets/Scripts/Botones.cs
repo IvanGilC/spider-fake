@@ -1,38 +1,61 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class Botones : MonoBehaviour
 {
-    
+    public const string MenuSceneName = "MenuScene";
+    public const string ControlsSceneName = "ControlsScene";
+    public const string CitySceneName = "CityScene";
+    public const string FinalBossSceneName = "FinalBossScene";
+    public const string FinalSceneName = "FinalScene";
+
     public void Jugar()
     {
-        SceneManager.LoadScene("Juego", LoadSceneMode.Single);
+        CargarEscena(CitySceneName);
     }
 
     public void Controles()
     {
-        SceneManager.LoadScene("Controles", LoadSceneMode.Single);
-    }
-
-    public void Salir()
-    {
-        Application.Quit();
+        CargarEscena(ControlsSceneName);
     }
 
     public void Volver()
     {
-        SceneManager.LoadScene("Menu", LoadSceneMode.Single);
+        CargarEscena(MenuSceneName);
+    }
+
+    public void ReiniciarJuego()
+    {
+        CargarEscena(CitySceneName);
     }
 
     public void EscenaFinal()
     {
-        SceneManager.LoadScene("FinalBossScene", LoadSceneMode.Single);
+        CargarEscena(FinalBossSceneName);
     }
 
     public void Fin()
     {
-        SceneManager.LoadScene("Fin", LoadSceneMode.Single);
+        CargarEscena(FinalSceneName);
+    }
+
+    public void Salir()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    private static void CargarEscena(string nombreEscena)
+    {
+        if (!Application.CanStreamedLevelBeLoaded(nombreEscena))
+        {
+            Debug.LogError("[Botones] La escena '" + nombreEscena + "' no está en Build Settings.");
+            return;
+        }
+
+        SceneManager.LoadScene(nombreEscena, LoadSceneMode.Single);
     }
 }
