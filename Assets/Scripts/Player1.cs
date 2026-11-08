@@ -298,7 +298,15 @@ public class Player1 : MonoBehaviour
             muerteJugador();
         }
 
-        if (collision.gameObject.tag == "Victoria")
+        if (collision.gameObject.tag == "Victoria" && VenomControler.PuedeGanar())
+        {
+            Botones.CargarEscena(Botones.FinalSceneName);
+        }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "Victoria" && VenomControler.PuedeGanar())
         {
             Botones.CargarEscena(Botones.FinalSceneName);
         }

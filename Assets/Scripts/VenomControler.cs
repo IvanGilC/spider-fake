@@ -404,6 +404,12 @@ public class VenomControler : MonoBehaviour
                Vector2.Distance(venom.transform.position, posFinal_venom) <= 0.1f;
     }
 
+    //La victoria solo es valida cuando la secuencia de derrota ya comenzo.
+    public static bool PuedeGanar()
+    {
+        return mv_venom_defeat;
+    }
+
     public void ReiniciarPelea()
     {
         if (!PuedeHacerDano())
