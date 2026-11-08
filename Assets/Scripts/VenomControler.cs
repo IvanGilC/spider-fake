@@ -398,15 +398,25 @@ public class VenomControler : MonoBehaviour
         mv_venom_defeat = true;
     }
 
-    public void OnTriggerEnter2D(Collider2D collision)
+    public bool PuedeHacerDano()
     {
-        if (collision.tag == "Player" && !immortality)
-        {
-            //Debug.Log("Colider");
+        return startFight && !immortality && venom != null &&
+               Vector2.Distance(venom.transform.position, posFinal_venom) <= 0.1f;
+    }
 
-            //animator.Play("fade_Out_In");
-            RestartPositions();
+    public void ReiniciarPelea()
+    {
+        if (!PuedeHacerDano())
+        {
+            return;
         }
+
+        if (animator != null)
+        {
+            animator.Play("fade_Out_In");
+        }
+
+        RestartPositions();
     }
 
     private void RestartPositions()
