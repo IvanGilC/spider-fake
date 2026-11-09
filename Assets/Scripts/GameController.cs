@@ -24,7 +24,7 @@ public class GameController : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        coche = (GameObject)Resources.Load("Prefabs/Coche", typeof(GameObject));
+        coche = (GameObject)Resources.Load("Prefabs/CityScene/Vehiculos/Coche", typeof(GameObject));
 
         GameObject spawn = GameObject.FindGameObjectWithTag("SpawnCoche");
         if (spawn != null)
