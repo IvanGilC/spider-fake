@@ -109,11 +109,11 @@ public class Player : MonoBehaviour
                 {
                     mState = States.Climb;
                 }
-                else if (rb.velocity.y != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+                else if (rb.linearVelocity.y != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
                 {
                     mState = States.Jump;
                 }
-                else if ((rb.velocity.y == 0.0f && rb.velocity.x != 0.0f) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.velocity.x != 0.0f))
+                else if ((rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.linearVelocity.x != 0.0f))
                 {
                     mState = States.Walk;
                 }
@@ -125,11 +125,11 @@ public class Player : MonoBehaviour
                 {
                     mState = States.Climb;
                 }
-                else if (rb.velocity.y != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+                else if (rb.linearVelocity.y != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
                 {
                     mState = States.Jump;
                 }
-                else if (rb.velocity.y == 0.0f && rb.velocity.x == 0.0f)
+                else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
                 {
                     mState = States.Idle;
                 }
@@ -153,33 +153,33 @@ public class Player : MonoBehaviour
                 {
                     mState = States.Swing;
                 }
-                else if ((rb.velocity.y == 0.0f && rb.velocity.x == 0.0f) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.velocity.x == 0.0f))
+                else if ((rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.linearVelocity.x == 0.0f))
                 {
                     mState = States.Idle;
                 }
-                else if ((rb.velocity.y == 0.0f && rb.velocity.x != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable"))) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.velocity.x != 0.0f))
+                else if ((rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable"))) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.linearVelocity.x != 0.0f))
                 {
                     mState = States.Walk;
                 }
                 break;
 
             case States.Climb:
-                if (rb.velocity.y == 0.0f)
+                if (rb.linearVelocity.y == 0.0f)
                 {
                     mState = States.Climb_Not_Moving;
                 }
                 if (!Input.GetKey("x") || !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")))
                 {
                     rb.gravityScale = gravedadInicial;
-                    if (rb.velocity.y != 0.0f)
+                    if (rb.linearVelocity.y != 0.0f)
                     {
                         mState = States.Jump;
                     }
-                    else if (rb.velocity.y == 0.0f && rb.velocity.x == 0.0f)
+                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
                     {
                         mState = States.Idle;
                     }
-                    else if (rb.velocity.y == 0.0f && rb.velocity.x != 0.0f)
+                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f)
                     {
                         mState = States.Walk;
                     }
@@ -187,22 +187,22 @@ public class Player : MonoBehaviour
                 break;
 
             case States.Climb_Not_Moving:
-                if (rb.velocity.y != 0.0f)
+                if (rb.linearVelocity.y != 0.0f)
                 {
                     mState = States.Climb;
                 }
                 if (!Input.GetKey("x") || !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")))
                 {
                     rb.gravityScale = gravedadInicial;
-                    if (rb.velocity.y != 0.0f)
+                    if (rb.linearVelocity.y != 0.0f)
                     {
                         mState = States.Jump;
                     }
-                    else if (rb.velocity.y == 0.0f && rb.velocity.x == 0.0f)
+                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
                     {
                         mState = States.Idle;
                     }
-                    else if (rb.velocity.y == 0.0f && rb.velocity.x != 0.0f)
+                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f)
                     {
                         mState = States.Walk;
                     }
@@ -222,15 +222,15 @@ public class Player : MonoBehaviour
                     springJoint.connectedBody = null;
                     quitarNodo();
 
-                    if (rb.velocity.y != 0.0f)
+                    if (rb.linearVelocity.y != 0.0f)
                     {
                         mState = States.Jump;
                     }
-                    else if (rb.velocity.y == 0.0f && rb.velocity.x == 0.0f)
+                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
                     {
                         mState = States.Idle;
                     }
-                    else if (rb.velocity.y == 0.0f && rb.velocity.x != 0.0f)
+                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f)
                     {
                         mState = States.Walk;
                     }
@@ -252,7 +252,7 @@ public class Player : MonoBehaviour
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
                 }
 
-                rb.velocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.velocity.y);
+                rb.linearVelocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.linearVelocity.y);
 
                 //Mirar hacia abajo o hacia arriba
                 if ((Input.GetKeyDown("down") && !ready))
@@ -313,7 +313,7 @@ public class Player : MonoBehaviour
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
                 }
 
-                rb.velocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.velocity.y);
+                rb.linearVelocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.linearVelocity.y);
                 break;
 
             case States.Jump:
@@ -331,7 +331,7 @@ public class Player : MonoBehaviour
                 }
                 if (gameController != null)
                 {
-                    if(rb.velocity.y < -15)
+                    if(rb.linearVelocity.y < -15)
                     {
                         gameController.caidaCamera();
                     }
@@ -340,7 +340,7 @@ public class Player : MonoBehaviour
                         gameController.restartShake();
                     }
                 }
-                rb.velocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.velocity.y);
+                rb.linearVelocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.linearVelocity.y);
                 break;
 
             case States.Climb:
@@ -358,7 +358,7 @@ public class Player : MonoBehaviour
                     mState = States.Jump;
                 }
                     
-                rb.velocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
+                rb.linearVelocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
                 break;
 
             case States.Climb_Not_Moving:
@@ -374,7 +374,7 @@ public class Player : MonoBehaviour
                     mState = States.Jump;
                 }
 
-                rb.velocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
+                rb.linearVelocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
                 break;
 
             case States.Swing:
@@ -503,7 +503,7 @@ public class Player : MonoBehaviour
         ready = false;
         wait = false;
 
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         rb.gravityScale = gravedadInicial;
         transform.position = respawnPoint;
 
