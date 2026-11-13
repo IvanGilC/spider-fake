@@ -15,7 +15,9 @@ public class GameController : MonoBehaviour
     float minIntensity;
     bool bajar;
     public TMP_Text muertes, coleccionables;
-    float numMuertes, numColeccionables;
+    static bool initialized;
+    static float numMuertes;
+    float numColeccionables;
 
     //Audios
     public AudioClip[] audios;
@@ -50,12 +52,19 @@ public class GameController : MonoBehaviour
         }
 
         patronCoches();
-        numMuertes = 0;
+
+        //Las muertes se conservan entre escenas (CityScene -> FinalBossScene)
+        if (!initialized)
+        {
+            numMuertes = 0;
+            initialized = true;
+        }
+
         numColeccionables = 0;
 
         if (muertes != null)
         {
-            muertes.text = "";
+            muertes.text = numMuertes > 0 ? numMuertes.ToString() : "";
         }
 
         if (coleccionables != null)
@@ -209,6 +218,13 @@ public class GameController : MonoBehaviour
         {
             cameraController.caidaCamera();
         }
+    }
+
+    //Reinicia el contador de muertes al empezar una partida nueva
+    public static void ResetProgress()
+    {
+        initialized = false;
+        numMuertes = 0;
     }
 
     public void muerteJugador()

@@ -11,6 +11,7 @@ public class Botones : MonoBehaviour
 
     public void Jugar()
     {
+        GameController.ResetProgress();
         CargarEscena(CitySceneName);
     }
 
@@ -26,6 +27,7 @@ public class Botones : MonoBehaviour
 
     public void ReiniciarJuego()
     {
+        GameController.ResetProgress();
         CargarEscena(CitySceneName);
     }
 

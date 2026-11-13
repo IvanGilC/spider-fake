@@ -120,7 +120,11 @@ public class Player : MonoBehaviour
                 break;
 
             case States.Walk:
-                correr.Pause();
+                if (correr != null)
+                {
+                    correr.Pause();
+                }
+
                 if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
@@ -135,7 +139,10 @@ public class Player : MonoBehaviour
                 }
                 else
                 {
-                    correr.UnPause();
+                    if (correr != null)
+                    {
+                        correr.UnPause();
+                    }
                 }
                 break;
 
@@ -293,7 +300,10 @@ public class Player : MonoBehaviour
 
             case States.Walk:
 
-                correr.UnPause();
+                if (correr != null)
+                {
+                    correr.UnPause();
+                }
                 //animacion de Walk
                 s_animator.SetInteger("State", 1);
                 moveX = Input.GetAxisRaw("Horizontal");
@@ -431,16 +441,30 @@ public class Player : MonoBehaviour
 
         gameObject.transform.localEulerAngles = collision.gameObject.transform.localEulerAngles * -1;*/
 
-        if ((collision.gameObject.tag == "Muerte" && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche"))))
+        bool tocaCoche = boxColl.IsTouchingLayers(LayerMask.GetMask("Coche"));
+        bool tocaMuerte = collision.gameObject.tag == "Muerte" || boxColl.IsTouchingLayers(LayerMask.GetMask("Muerte"));
+
+        if (tocaMuerte && !tocaCoche)
         {
             muerteJugador();
         }
 
-        
-
         if (collision.gameObject.tag == "PuretaBoss")
         {
             Botones.CargarEscena(Botones.FinalBossSceneName);
+        }
+
+        if (collision.gameObject.tag == "Victoria" && VenomControler.PuedeGanar())
+        {
+            Botones.CargarEscena(Botones.FinalSceneName);
+        }
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "Victoria" && VenomControler.PuedeGanar())
+        {
+            Botones.CargarEscena(Botones.FinalSceneName);
         }
     }
 
@@ -490,6 +514,18 @@ public class Player : MonoBehaviour
         nodo = null;
     }
 
+    public void ReiniciarEstado()
+    {
+        mState = States.Idle;
+        rb.linearVelocity = Vector2.zero;
+        rb.gravityScale = gravedadInicial;
+
+        lineRend.enabled = false;
+        springJoint.enabled = false;
+        springJoint.connectedBody = null;
+        quitarNodo();
+    }
+
     private void muerteJugador()
     {
         if (Time.time < nextDeathTime)
@@ -499,18 +535,11 @@ public class Player : MonoBehaviour
 
         nextDeathTime = Time.time + 0.5f;
 
-        mState = States.Idle;
         ready = false;
         wait = false;
 
-        rb.linearVelocity = Vector2.zero;
-        rb.gravityScale = gravedadInicial;
+        ReiniciarEstado();
         transform.position = respawnPoint;
-
-        lineRend.enabled = false;
-        springJoint.enabled = false;
-        springJoint.connectedBody = null;
-        quitarNodo();
 
         if (correr != null)
         {
@@ -528,6 +557,11 @@ public class Player : MonoBehaviour
 
     private void crearCorrer()
     {
+        if (correrAudio == null)
+        {
+            return;
+        }
+
         correr = gameObject.AddComponent<AudioSource>();
         correr.loop = true;
         correr.clip = correrAudio;
