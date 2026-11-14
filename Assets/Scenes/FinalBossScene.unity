@@ -2192,24 +2192,24 @@ MonoBehaviour:
   venom: {fileID: 479553278}
   venom_defeat: {fileID: 758454598}
   inundacion: {fileID: 1036920778}
-  cascada1: {fileID: 1713061514}
+  cascada1: {fileID: 1228647477}
   cascada2: {fileID: 964898642}
-  cascada3: {fileID: 1228647477}
-  puno1: {fileID: 1408142652}
-  puno2: {fileID: 528847042}
-  puno3: {fileID: 53181637}
-  puno4: {fileID: 1266846919}
-  puno5: {fileID: 942571831}
-  puno6: {fileID: 558345900}
-  puno7: {fileID: 1579341946}
-  puno8: {fileID: 1643271584}
-  bola1: {fileID: 1506623516}
-  bola2: {fileID: 730761513}
+  cascada3: {fileID: 1713061514}
+  puno1: {fileID: 1643271584}
+  puno2: {fileID: 1579341946}
+  puno3: {fileID: 558345900}
+  puno4: {fileID: 942571831}
+  puno5: {fileID: 1266846919}
+  puno6: {fileID: 53181637}
+  puno7: {fileID: 528847042}
+  puno8: {fileID: 1408142652}
+  bola1: {fileID: 329004473}
+  bola2: {fileID: 1076496785}
   bola3: {fileID: 920175122}
-  bola4: {fileID: 1076496785}
-  bola5: {fileID: 329004473}
-  pincho1: {fileID: 1101728632}
-  pincho2: {fileID: 1228647477}
+  bola4: {fileID: 730761513}
+  bola5: {fileID: 1506623516}
+  pincho1: {fileID: 1990000010}
+  pincho2: {fileID: 1101728632}
 --- !u!4 &707248967
 Transform:
   m_ObjectHideFlags: 0
@@ -5486,3 +5486,8 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1990000001}
   m_CullTransparentMesh: 1
+--- !u!1 &1990000010 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3080933796554271631, guid: a814120c7545fa648a3f6bfcfa17a7bc, type: 3}
+  m_PrefabInstance: {fileID: 1909870938}
+  m_PrefabAsset: {fileID: 0}

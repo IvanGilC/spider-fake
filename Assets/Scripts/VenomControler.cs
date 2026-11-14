@@ -21,6 +21,7 @@ public class VenomControler : MonoBehaviour
     private int rd5;
 
     private bool[] atacks;
+    private bool referenciasOk;
 
     //Spiderman
     private Vector2 posInicial_player;
@@ -163,6 +164,69 @@ public class VenomControler : MonoBehaviour
         immortality = false;
     }
 
+    //Devuelve la referencia del Inspector o, si falta, la busca por nombre avisando una sola vez.
+    private GameObject ResolverReferencia(GameObject referencia, string nombre, string campo)
+    {
+        if (referencia != null)
+        {
+            return referencia;
+        }
+
+        GameObject encontrado = GameObject.Find(nombre);
+        if (encontrado != null)
+        {
+            Debug.LogWarning("[VenomControler] La referencia '" + campo + "' no estaba asignada en el Inspector. Se encontro '" + nombre + "' por nombre.");
+        }
+
+        return encontrado;
+    }
+
+    private bool ValidarReferencias()
+    {
+        List<string> faltantes = new List<string>();
+
+        ComprobarReferencia(faltantes, fundido, "fundido");
+        ComprobarReferencia(faltantes, animator, "fundido (Animator)");
+        ComprobarReferencia(faltantes, player, "player");
+        ComprobarReferencia(faltantes, venom, "venom");
+        ComprobarReferencia(faltantes, venom_defeat, "venom_defeat");
+        ComprobarReferencia(faltantes, inundacion, "inundacion");
+        ComprobarReferencia(faltantes, cascada1, "cascada1");
+        ComprobarReferencia(faltantes, cascada2, "cascada2");
+        ComprobarReferencia(faltantes, cascada3, "cascada3");
+        ComprobarReferencia(faltantes, puno1, "puno1");
+        ComprobarReferencia(faltantes, puno2, "puno2");
+        ComprobarReferencia(faltantes, puno3, "puno3");
+        ComprobarReferencia(faltantes, puno4, "puno4");
+        ComprobarReferencia(faltantes, puno5, "puno5");
+        ComprobarReferencia(faltantes, puno6, "puno6");
+        ComprobarReferencia(faltantes, puno7, "puno7");
+        ComprobarReferencia(faltantes, puno8, "puno8");
+        ComprobarReferencia(faltantes, bola1, "bola1");
+        ComprobarReferencia(faltantes, bola2, "bola2");
+        ComprobarReferencia(faltantes, bola3, "bola3");
+        ComprobarReferencia(faltantes, bola4, "bola4");
+        ComprobarReferencia(faltantes, bola5, "bola5");
+        ComprobarReferencia(faltantes, pincho1, "pincho1");
+        ComprobarReferencia(faltantes, pincho2, "pincho2");
+
+        if (faltantes.Count == 0)
+        {
+            return true;
+        }
+
+        Debug.LogError("[VenomControler] Faltan referencias esenciales: " + string.Join(", ", faltantes) + ". El combate queda desactivado.");
+        return false;
+    }
+
+    private static void ComprobarReferencia(List<string> faltantes, UnityEngine.Object referencia, string nombre)
+    {
+        if (referencia == null)
+        {
+            faltantes.Add(nombre);
+        }
+    }
+
     void Start()
     {
 
@@ -188,38 +252,50 @@ public class VenomControler : MonoBehaviour
             at_pincho2
         };
 
-        animator = fundido.GetComponent<Animator>();
+        //Referencias del Inspector; el nombre solo se usa como respaldo si falta alguna
+        fundido = ResolverReferencia(fundido, "Panel", "fundido");
+        animator = fundido != null ? fundido.GetComponent<Animator>() : null;
 
-        player = GameObject.Find("player 1");
+        player = ResolverReferencia(player, "player 1", "player");
+        campana = ResolverReferencia(campana, "Campana_final", "campana");
+        venom = ResolverReferencia(venom, "Venom_final", "venom");
+        venom_defeat = ResolverReferencia(venom_defeat, "Venom_defeat_final", "venom_defeat");
 
-        campana = GameObject.Find("Campana_final");
+        inundacion = ResolverReferencia(inundacion, "Ataque_inundacion_final", "inundacion");
 
-        venom = GameObject.Find("Venom_final");
-        venom_defeat = GameObject.Find("Venom_defeat_final");
+        cascada1 = ResolverReferencia(cascada1, "Ataque_cascada_final", "cascada1");
+        cascada2 = ResolverReferencia(cascada2, "Ataque_cascada_final (1)", "cascada2");
+        cascada3 = ResolverReferencia(cascada3, "Ataque_cascada_final (2)", "cascada3");
 
-        inundacion = GameObject.Find("Ataque_inundacion_final");
+        puno1 = ResolverReferencia(puno1, "Ataque_puno_final", "puno1");
+        puno2 = ResolverReferencia(puno2, "Ataque_puno_final (1)", "puno2");
+        puno3 = ResolverReferencia(puno3, "Ataque_puno_final (2)", "puno3");
+        puno4 = ResolverReferencia(puno4, "Ataque_puno_final (3)", "puno4");
+        puno5 = ResolverReferencia(puno5, "Ataque_puno_final (4)", "puno5");
+        puno6 = ResolverReferencia(puno6, "Ataque_puno_final (5)", "puno6");
+        puno7 = ResolverReferencia(puno7, "Ataque_puno_final (6)", "puno7");
+        puno8 = ResolverReferencia(puno8, "Ataque_puno_final (7)", "puno8");
 
-        cascada1 = GameObject.Find("Ataque_cascada_final");
-        cascada2 = GameObject.Find("Ataque_cascada_final (1)");
-        cascada3 = GameObject.Find("Ataque_cascada_final (2)");
+        bola1 = ResolverReferencia(bola1, "Ataque_bola_final", "bola1");
+        bola2 = ResolverReferencia(bola2, "Ataque_bola_final (1)", "bola2");
+        bola3 = ResolverReferencia(bola3, "Ataque_bola_final (2)", "bola3");
+        bola4 = ResolverReferencia(bola4, "Ataque_bola_final (3)", "bola4");
+        bola5 = ResolverReferencia(bola5, "Ataque_bola_final (4)", "bola5");
 
-        puno1 = GameObject.Find("Ataque_puno_final");
-        puno2 = GameObject.Find("Ataque_puno_final (1)");
-        puno3 = GameObject.Find("Ataque_puno_final (2)");
-        puno4 = GameObject.Find("Ataque_puno_final (3)");
-        puno5 = GameObject.Find("Ataque_puno_final (4)");
-        puno6 = GameObject.Find("Ataque_puno_final (5)");
-        puno7 = GameObject.Find("Ataque_puno_final (6)");
-        puno8 = GameObject.Find("Ataque_puno_final (7)");
+        pincho1 = ResolverReferencia(pincho1, "Ataque_pinchos_final", "pincho1");
+        pincho2 = ResolverReferencia(pincho2, "Ataque_pinchos_final (1)", "pincho2");
 
-        bola1 = GameObject.Find("Ataque_bola_final");
-        bola2 = GameObject.Find("Ataque_bola_final (1)");
-        bola3 = GameObject.Find("Ataque_bola_final (2)");
-        bola4 = GameObject.Find("Ataque_bola_final (3)");
-        bola5 = GameObject.Find("Ataque_bola_final (4)");
+        if (campana == null)
+        {
+            Debug.LogWarning("[VenomControler] No se encontro 'Campana_final'; se omite su reposicionamiento.");
+        }
 
-        pincho1 = GameObject.Find("Ataque_pinchos_final");
-        pincho2 = GameObject.Find("Ataque_pinchos_final (1)");
+        referenciasOk = ValidarReferencias();
+        if (!referenciasOk)
+        {
+            enabled = false;
+            return;
+        }
 
 
         posInicial_player = new Vector2(5.4f, 14);
@@ -279,6 +355,11 @@ public class VenomControler : MonoBehaviour
 
     void Update()
     {
+        if (!referenciasOk)
+        {
+            return;
+        }
+
         if (startFight)
         {
 
@@ -412,7 +493,7 @@ public class VenomControler : MonoBehaviour
 
     public void ReiniciarPelea()
     {
-        if (!PuedeHacerDano())
+        if (!referenciasOk || !PuedeHacerDano())
         {
             return;
         }
@@ -427,6 +508,11 @@ public class VenomControler : MonoBehaviour
 
     private void RestartPositions()
     {
+        if (!referenciasOk)
+        {
+            return;
+        }
+
         ResetProgress();
 
         atacks[0] = false;
