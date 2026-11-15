@@ -1494,7 +1494,6 @@ GameObject:
   m_Component:
   - component: {fileID: 479553280}
   - component: {fileID: 479553279}
-  - component: {fileID: 479553282}
   m_Layer: 0
   m_Name: Venom_final
   m_TagString: venom
@@ -1576,18 +1575,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &479553282
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 479553278}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60916b83d6464f6b9b72b9df37a9a1af, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &528847042 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 347408315511673137, guid: e4ffb20a871c25c46ba4af12225dbaff, type: 3}

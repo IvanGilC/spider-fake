@@ -1,7 +1,5 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.Mathematics;
 using UnityEngine;
 
 public class VenomControler : MonoBehaviour
@@ -9,22 +7,52 @@ public class VenomControler : MonoBehaviour
     [HideInInspector] public Animator animator;
     public GameObject fundido;
 
-    private static float lifes = 6;
+    private static int lifes = 6;
     private static bool startFight = false;
     private static bool startTareas = false;
     public static bool immortality = false;
 
-    private int rd1;
-    private int rd2;
-    private int rd3;
-    private int rd4;
-    private int rd5;
+    private static bool mv_venom = false;
+    private static bool mv_venom_defeat = false;
+    private static bool victoriaLista = false;
+
+    //Secuencia fija de ataques. Cada oleada usa los siguientes indices de esta lista.
+    //0 inundacion, 1-3 cascadas, 4-11 punos, 12-16 bolas, 17-18 pinchos.
+    private static readonly int[] patronAtaques = new int[]
+    {
+        0,                  //Oleada 1 (5 vidas): inundacion
+        1, 2,               //Oleada 2 (4 vidas): cascadas 1 y 2
+        4, 7, 11,           //Oleada 3 (3 vidas): punos 1, 4 y 8
+        3, 12, 15, 17,      //Oleada 4 (2 vidas): cascada 3, bolas 1 y 4, pincho 1
+        5, 8, 13, 16, 18    //Oleada 5 (1 vida): punos 2 y 5, bolas 2 y 5, pincho 2
+    };
+
+    private int indicePatron = 0;
+    private bool derrotaIniciada = false;
+    private bool victoriaEnMarcha = false;
+    private bool referenciasOk = false;
 
     private bool[] atacks;
-    private bool referenciasOk;
+    private Ataque[] ataques;
+
+    private class Ataque
+    {
+        public readonly GameObject objeto;
+        public readonly Vector2 inicio;
+        public readonly Vector2 fin;
+        public readonly float velocidad;
+
+        public Ataque(GameObject objeto, Vector2 inicio, Vector2 fin, float velocidad)
+        {
+            this.objeto = objeto;
+            this.inicio = inicio;
+            this.fin = fin;
+            this.velocidad = velocidad;
+        }
+    }
 
     //Spiderman
-    private Vector2 posInicial_player;
+    private Vector3 posInicial_player;
     public GameObject player;
 
     //Campana
@@ -36,70 +64,16 @@ public class VenomControler : MonoBehaviour
     private Vector2 posFinal_venom;
     private Vector2 posInicial_venom_defeat;
     private Vector2 posFinal_venom_defeat;
-
-    private float velocidad_venom = 0.5f * 10;
+    private float velocidad_venom = 5f;
 
     public GameObject venom;
     public GameObject venom_defeat;
 
-    private static bool mv_venom = false;
-    private static bool mv_venom_defeat = false;
-
-    //Inundacion
-    private Vector2 posInicial_inundacion;
-    private Vector2 posFinal_inundacion;
-    private float velocidad_inundacion = 0.5f * 10;
+    //Ataques
     public GameObject inundacion;
-    private bool at_inundacion = false;
-    bool a;
-
-    //Casacadas
-    private Vector2 posInicial_cascada1;
-    private Vector2 posFinal_cascada1;
-    private Vector2 posInicial_cascada2;
-    private Vector2 posFinal_cascada2;
-    private Vector2 posInicial_cascada3;
-    private Vector2 posFinal_cascada3;
-
-    private bool at_cascada1 = false;
-    private bool at_cascada2 = false;
-    private bool at_cascada3 = false;
-
-    private float velocidad_cascadas = 2.5f * 10;
-
     public GameObject cascada1;
     public GameObject cascada2;
     public GameObject cascada3;
-
-    //Punos
-    private Vector2 posInicial_puno1;
-    private Vector2 posFinal_puno1;
-    private Vector2 posInicial_puno2;
-    private Vector2 posFinal_puno2;
-    private Vector2 posInicial_puno3;
-    private Vector2 posFinal_puno3;
-    private Vector2 posInicial_puno4;
-    private Vector2 posFinal_puno4;
-    private Vector2 posInicial_puno5;
-    private Vector2 posFinal_puno5;
-    private Vector2 posInicial_puno6;
-    private Vector2 posFinal_puno6;
-    private Vector2 posInicial_puno7;
-    private Vector2 posFinal_puno7;
-    private Vector2 posInicial_puno8;
-    private Vector2 posFinal_puno8;
-
-    private bool at_puno1 = false;
-    private bool at_puno2 = false;
-    private bool at_puno3 = false;
-    private bool at_puno4 = false;
-    private bool at_puno5 = false;
-    private bool at_puno6 = false;
-    private bool at_puno7 = false;
-    private bool at_puno8 = false;
-
-    private float velocidad_punos = 2 * 10;
-
     public GameObject puno1;
     public GameObject puno2;
     public GameObject puno3;
@@ -108,50 +82,41 @@ public class VenomControler : MonoBehaviour
     public GameObject puno6;
     public GameObject puno7;
     public GameObject puno8;
-
-    //Bolas
-    private Vector2 posInicial_bola1;
-    private Vector2 posFinal_bola1;
-    private Vector2 posInicial_bola2;
-    private Vector2 posFinal_bola2;
-    private Vector2 posInicial_bola3;
-    private Vector2 posFinal_bola3;
-    private Vector2 posInicial_bola4;
-    private Vector2 posFinal_bola4;
-    private Vector2 posInicial_bola5;
-    private Vector2 posFinal_bola5;
-
-    private bool at_bola1 = false;
-    private bool at_bola2 = false;
-    private bool at_bola3 = false;
-    private bool at_bola4 = false;
-    private bool at_bola5 = false;
-
-    private float velocidad_bolas = 2.5f * 10;
-
     public GameObject bola1;
     public GameObject bola2;
     public GameObject bola3;
     public GameObject bola4;
     public GameObject bola5;
-
-    //Pinchos
-    private Vector2 posInicial_pincho1;
-    private Vector2 posFinal_pincho1;
-    private Vector2 posInicial_pincho2;
-    private Vector2 posFinal_pincho2;
-
-    private bool at_pincho1 = false;
-    private bool at_pincho2 = false;
-
-    private float velocidad_pinchos = 1 * 10;
-
     public GameObject pincho1;
     public GameObject pincho2;
+
+    //La dificultad crece segun las vidas que le quedan a Venom.
+    private float Dificultad
+    {
+        get { return Mathf.Clamp01((6f - lifes) / 5f); }
+    }
+
+    private float FactorVelocidad
+    {
+        get { return Mathf.Lerp(1f, 1.6f, Dificultad); }
+    }
+
+    private float DuracionActiva
+    {
+        get { return Mathf.Lerp(3f, 2.2f, Dificultad); }
+    }
+
+    private float DuracionRetraida
+    {
+        get { return Mathf.Lerp(1f, 0.25f, Dificultad); }
+    }
 
     private void Awake()
     {
         ResetProgress();
+        indicePatron = 0;
+        derrotaIniciada = false;
+        victoriaEnMarcha = false;
     }
 
     private static void ResetProgress()
@@ -162,6 +127,7 @@ public class VenomControler : MonoBehaviour
         mv_venom = false;
         mv_venom_defeat = false;
         immortality = false;
+        victoriaLista = false;
     }
 
     //Devuelve la referencia del Inspector o, si falta, la busca por nombre avisando una sola vez.
@@ -229,29 +195,6 @@ public class VenomControler : MonoBehaviour
 
     void Start()
     {
-
-        atacks = new bool[19] {
-            at_inundacion,
-            at_cascada1,
-            at_cascada2,
-            at_cascada3,
-            at_puno1,
-            at_puno2,
-            at_puno3,
-            at_puno4,
-            at_puno5,
-            at_puno6,
-            at_puno7,
-            at_puno8,
-            at_bola1,
-            at_bola2,
-            at_bola3,
-            at_bola4,
-            at_bola5,
-            at_pincho1,
-            at_pincho2
-        };
-
         //Referencias del Inspector; el nombre solo se usa como respaldo si falta alguna
         fundido = ResolverReferencia(fundido, "Panel", "fundido");
         animator = fundido != null ? fundido.GetComponent<Animator>() : null;
@@ -297,8 +240,13 @@ public class VenomControler : MonoBehaviour
             return;
         }
 
-
-        posInicial_player = new Vector2(5.4f, 14);
+        //El spawn real del jugador es el que se usa tambien al reiniciar.
+        posInicial_player = player.transform.position;
+        Player jugador = player.GetComponent<Player>();
+        if (jugador != null)
+        {
+            jugador.EstablecerRespawn(posInicial_player);
+        }
 
         posInicial_campana = new Vector2(8.5f, -0.5f);
 
@@ -307,151 +255,77 @@ public class VenomControler : MonoBehaviour
         posInicial_venom_defeat = new Vector2(22, -12);
         posFinal_venom_defeat = new Vector2(22, -1);
 
-        posInicial_inundacion = new Vector2(9.5f, -5.9f);
-        posFinal_inundacion = new Vector2(9.5f, -2);
+        //La lista mantiene el mismo orden que usaba el array de flags original.
+        ataques = new Ataque[19];
+        ataques[0] = new Ataque(inundacion, new Vector2(9.5f, -5.9f), new Vector2(9.5f, -2), 5f);
 
-        posInicial_cascada1 = new Vector2(-1, 35);
-        posInicial_cascada2 = new Vector2(10, 35);
-        posInicial_cascada3 = new Vector2(21, 35);
-        posFinal_cascada1 = new Vector2(-1, 7.5f);
-        posFinal_cascada2 = new Vector2(10, 7.5f);
-        posFinal_cascada3 = new Vector2(21, 7.5f);
+        ataques[1] = new Ataque(cascada1, new Vector2(-1, 35), new Vector2(-1, 7.5f), 25f);
+        ataques[2] = new Ataque(cascada2, new Vector2(10, 35), new Vector2(10, 7.5f), 25f);
+        ataques[3] = new Ataque(cascada3, new Vector2(21, 35), new Vector2(21, 7.5f), 25f);
 
-        posInicial_puno1 = new Vector2(-3.31f, -15);
-        posInicial_puno2 = new Vector2(0.4400001f, -15);
-        posInicial_puno3 = new Vector2(4.19f, -15);
-        posInicial_puno4 = new Vector2(7.94f, -15);
-        posInicial_puno5 = new Vector2(11.75f, -15);
-        posInicial_puno6 = new Vector2(15.5f, -15);
-        posInicial_puno7 = new Vector2(19.25f, -15);
-        posInicial_puno8 = new Vector2(23f, -15);
-        posFinal_puno1 = new Vector2(-3.31f, -1);
-        posFinal_puno2 = new Vector2(0.4400001f, -1);
-        posFinal_puno3 = new Vector2(4.19f, -1);
-        posFinal_puno4 = new Vector2(7.94f, -1);
-        posFinal_puno5 = new Vector2(11.75f, -1);
-        posFinal_puno6 = new Vector2(15.5f, -1);
-        posFinal_puno7 = new Vector2(19.25f, -1);
-        posFinal_puno8 = new Vector2(23f, -1);
+        ataques[4] = new Ataque(puno1, new Vector2(-3.31f, -15), new Vector2(-3.31f, -1), 20f);
+        ataques[5] = new Ataque(puno2, new Vector2(0.4400001f, -15), new Vector2(0.4400001f, -1), 20f);
+        ataques[6] = new Ataque(puno3, new Vector2(4.19f, -15), new Vector2(4.19f, -1), 20f);
+        ataques[7] = new Ataque(puno4, new Vector2(7.94f, -15), new Vector2(7.94f, -1), 20f);
+        ataques[8] = new Ataque(puno5, new Vector2(11.75f, -15), new Vector2(11.75f, -1), 20f);
+        ataques[9] = new Ataque(puno6, new Vector2(15.5f, -15), new Vector2(15.5f, -1), 20f);
+        ataques[10] = new Ataque(puno7, new Vector2(19.25f, -15), new Vector2(19.25f, -1), 20f);
+        ataques[11] = new Ataque(puno8, new Vector2(23f, -15), new Vector2(23f, -1), 20f);
 
-        posInicial_bola1 = new Vector2(41, 12);
-        posInicial_bola2 = new Vector2(41, 9);
-        posInicial_bola3 = new Vector2(41, 6);
-        posInicial_bola4 = new Vector2(41, 3);
-        posInicial_bola5 = new Vector2(41, 0);
+        ataques[12] = new Ataque(bola1, new Vector2(41, 12), new Vector2(-22, 12), 25f);
+        ataques[13] = new Ataque(bola2, new Vector2(41, 9), new Vector2(-22, 9), 25f);
+        ataques[14] = new Ataque(bola3, new Vector2(41, 6), new Vector2(-22, 6), 25f);
+        ataques[15] = new Ataque(bola4, new Vector2(41, 3), new Vector2(-22, 3), 25f);
+        ataques[16] = new Ataque(bola5, new Vector2(41, 0), new Vector2(-22, 0), 25f);
 
-        posFinal_bola1 = new Vector2(-22, 12);
-        posFinal_bola2 = new Vector2(-22, 9);
-        posFinal_bola3 = new Vector2(-22, 6);
-        posFinal_bola4 = new Vector2(-22, 3);
-        posFinal_bola5 = new Vector2(-22, 0);
+        ataques[17] = new Ataque(pincho1, new Vector2(-17, 5), new Vector2(-8.7f, 5), 10f);
+        ataques[18] = new Ataque(pincho2, new Vector2(36, 5), new Vector2(27.8f, 5), 10f);
 
-        posInicial_pincho1 = new Vector2(-17, 5);
-        posInicial_pincho2 = new Vector2(36, 5);
-
-        posFinal_pincho1 = new Vector2(-8.7f, 5);
-        posFinal_pincho2 = new Vector2(27.8f, 5);
+        atacks = new bool[ataques.Length];
     }
 
     void Update()
     {
-        if (!referenciasOk)
+        if (!referenciasOk || !startFight)
         {
             return;
         }
 
-        if (startFight)
+        if (mv_venom_defeat)
         {
-
-            //if (Input.GetKeyDown(KeyCode.E)) { lifes = 5; }
-            //if (Input.GetKeyDown(KeyCode.R)) { lifes = 4; }
-            //if (Input.GetKeyDown(KeyCode.T)) { lifes = 3; }
-            //if (Input.GetKeyDown(KeyCode.Y)) { lifes = 2; }
-            //if (Input.GetKeyDown(KeyCode.U)) { lifes = 1; }
-            //if (Input.GetKeyDown(KeyCode.I)) { lifes = 0; }
-
-            if (mv_venom_defeat) { DefeatVenom(); }
-
-            if (startTareas)
-            {
-                startTareas = false;
-
-                rd1 = UnityEngine.Random.Range(0, 19);
-                rd2 = UnityEngine.Random.Range(0, 19);
-                rd3 = UnityEngine.Random.Range(0, 19);
-                rd4 = UnityEngine.Random.Range(0, 19);
-                rd5 = UnityEngine.Random.Range(0, 19);
-
-                if (lifes == 5)
-                {
-                    if (!mv_venom) { mv_venom = true; }
-                    atacks[rd1] = true;
-                    StartCoroutine(ResetAtacks());
-                }
-                else if (lifes == 4)
-                {
-                    atacks[rd1] = true;
-                    atacks[rd2] = true;
-                    StartCoroutine(ResetAtacks());
-                }
-                else if (lifes == 3)
-                {
-                    atacks[rd1] = true;
-                    atacks[rd2] = true;
-                    atacks[rd3] = true;
-                    StartCoroutine(ResetAtacks());
-                }
-                else if (lifes == 2)
-                {
-                    atacks[rd1] = true;
-                    atacks[rd2] = true;
-                    atacks[rd3] = true;
-                    atacks[rd4] = true;
-                    StartCoroutine(ResetAtacks());
-                }
-                else if (lifes == 1)
-                {
-                    atacks[rd1] = true;
-                    atacks[rd2] = true;
-                    atacks[rd3] = true;
-                    atacks[rd4] = true;
-                    atacks[rd5] = true;
-                    StartCoroutine(ResetAtacks());
-                }
-                else if (lifes <= 0)
-                {
-                    mv_venom = false;
-                    StartCoroutine(Venom_Defeat());
-                }
-                
-            }
-
-            MoveVenom();
-            AtackInundacion();
-            AtackCascada1();
-            AtackCascada2();
-            AtackCascada3();
-            AtackPuno1();
-            AtackPuno2();
-            AtackPuno3();
-            AtackPuno4();
-            AtackPuno5();
-            AtackPuno6();
-            AtackPuno7();
-            AtackPuno8();
-            AtackBola1();
-            AtackBola2();
-            AtackBola3();
-            AtackBola4();
-            AtackBola5();
-            AtackPincho1();
-            AtackPincho2();
+            IniciarDerrota();
+            DefeatVenom();
         }
+
+        if (startTareas)
+        {
+            startTareas = false;
+
+            if (lifes <= 0)
+            {
+                IniciarDerrota();
+            }
+            else
+            {
+                ActivarOleada();
+            }
+        }
+
+        MoveVenom();
+        MoverAtaques();
     }
 
     public static void venomRestarVidas()
     {
-        if (lifes == 6) { startTareas = true; }
+        if (lifes <= 0)
+        {
+            return;
+        }
+
+        if (lifes == 6)
+        {
+            startTareas = true;
+        }
 
         lifes--;
         startFight = true;
@@ -464,19 +338,46 @@ public class VenomControler : MonoBehaviour
         }
     }
 
-    IEnumerator ResetAtacks()
+    //Activa la siguiente oleada siguiendo siempre el mismo patron.
+    private void ActivarOleada()
     {
-        yield return new WaitForSecondsRealtime(3);
-        TurnToOriginalPositions();
+        int cantidad = Mathf.Clamp(6 - lifes, 1, 5);
 
-        yield return new WaitForSecondsRealtime(1);
-        startTareas = true;
+        for (int i = 0; i < cantidad; i++)
+        {
+            int indice = patronAtaques[indicePatron % patronAtaques.Length];
+            atacks[indice] = true;
+            indicePatron++;
+        }
+
+        StartCoroutine(CicloOleada());
     }
 
-    IEnumerator Venom_Defeat()
+    IEnumerator CicloOleada()
     {
-        yield return new WaitForSecondsRealtime(3);
-        mv_venom_defeat = true;
+        yield return new WaitForSecondsRealtime(DuracionActiva);
+        TurnToOriginalPositions();
+
+        yield return new WaitForSecondsRealtime(DuracionRetraida);
+
+        if (!derrotaIniciada && startFight && lifes > 0)
+        {
+            startTareas = true;
+        }
+    }
+
+    private void IniciarDerrota()
+    {
+        if (derrotaIniciada)
+        {
+            return;
+        }
+
+        derrotaIniciada = true;
+        mv_venom = false;
+        startTareas = false;
+        TurnToOriginalPositions();
+        ReposicionarAtaquesEnInicio();
     }
 
     public bool PuedeHacerDano()
@@ -485,10 +386,10 @@ public class VenomControler : MonoBehaviour
                Vector2.Distance(venom.transform.position, posFinal_venom) <= 0.1f;
     }
 
-    //La victoria solo es valida cuando la secuencia de derrota ya comenzo.
+    //La victoria se habilita cuando pasa el tiempo de espera tras la derrota.
     public static bool PuedeGanar()
     {
-        return mv_venom_defeat;
+        return victoriaLista;
     }
 
     public void ReiniciarPelea()
@@ -506,6 +407,32 @@ public class VenomControler : MonoBehaviour
         RestartPositions();
     }
 
+    //Se llama cuando el jugador muere: la secuencia vuelve a empezar desde el primer ataque.
+    public void ReiniciarSecuenciaPorMuerte()
+    {
+        if (!referenciasOk || !startFight || lifes <= 0 || mv_venom_defeat)
+        {
+            return;
+        }
+
+        StopAllCoroutines();
+        startTareas = false;
+        TurnToOriginalPositions();
+        ReposicionarAtaquesEnInicio();
+        indicePatron = 0;
+        StartCoroutine(ReanudarTrasMuerte());
+    }
+
+    IEnumerator ReanudarTrasMuerte()
+    {
+        yield return new WaitForSecondsRealtime(0.8f);
+
+        if (!derrotaIniciada && startFight && lifes > 0)
+        {
+            startTareas = true;
+        }
+    }
+
     private void RestartPositions()
     {
         if (!referenciasOk)
@@ -513,27 +440,13 @@ public class VenomControler : MonoBehaviour
             return;
         }
 
+        StopAllCoroutines();
         ResetProgress();
+        indicePatron = 0;
+        derrotaIniciada = false;
+        victoriaEnMarcha = false;
 
-        atacks[0] = false;
-        atacks[1] = false;
-        atacks[2] = false;
-        atacks[3] = false;
-        atacks[4] = false;
-        atacks[5] = false;
-        atacks[6] = false;
-        atacks[7] = false;
-        atacks[8] = false;
-        atacks[9] = false;
-        atacks[10] = false;
-        atacks[11] = false;
-        atacks[12] = false;
-        atacks[13] = false;
-        atacks[14] = false;
-        atacks[15] = false;
-        atacks[16] = false;
-        atacks[17] = false;
-        atacks[18] = false;
+        TurnToOriginalPositions();
 
         player.transform.position = posInicial_player;
         Player jugador = player.GetComponent<Player>();
@@ -544,25 +457,8 @@ public class VenomControler : MonoBehaviour
 
         venom.transform.position = posInicial_venom;
         venom_defeat.transform.position = posInicial_venom_defeat;
-        inundacion.transform.position = posInicial_inundacion;
-        cascada1.transform.position = posInicial_cascada1;
-        cascada2.transform.position = posInicial_cascada2;
-        cascada3.transform.position = posInicial_cascada3;
-        puno1.transform.position = posInicial_puno1;
-        puno2.transform.position = posInicial_puno2;
-        puno3.transform.position = posInicial_puno3;
-        puno4.transform.position = posInicial_puno4;
-        puno5.transform.position = posInicial_puno5;
-        puno6.transform.position = posInicial_puno6;
-        puno7.transform.position = posInicial_puno7;
-        puno8.transform.position = posInicial_puno8;
-        bola1.transform.position = posInicial_bola1;
-        bola2.transform.position = posInicial_bola2;
-        bola3.transform.position = posInicial_bola3;
-        bola4.transform.position = posInicial_bola4;
-        bola5.transform.position = posInicial_bola5;
-        pincho1.transform.position = posInicial_pincho1;
-        pincho2.transform.position = posInicial_pincho2;
+        ReposicionarAtaquesEnInicio();
+
         if (campana != null)
         {
             campana.transform.position = posInicial_campana;
@@ -573,25 +469,31 @@ public class VenomControler : MonoBehaviour
 
     private void TurnToOriginalPositions()
     {
-        atacks[0] = false;
-        atacks[1] = false;
-        atacks[2] = false;
-        atacks[3] = false;
-        atacks[4] = false;
-        atacks[5] = false;
-        atacks[6] = false;
-        atacks[7] = false;
-        atacks[8] = false;
-        atacks[9] = false;
-        atacks[10] = false;
-        atacks[11] = false;
-        atacks[12] = false;
-        atacks[13] = false;
-        atacks[14] = false;
-        atacks[15] = false;
-        atacks[16] = false;
-        atacks[17] = false;
-        atacks[18] = false;
+        for (int i = 0; i < atacks.Length; i++)
+        {
+            atacks[i] = false;
+        }
+    }
+
+    private void ReposicionarAtaquesEnInicio()
+    {
+        for (int i = 0; i < ataques.Length; i++)
+        {
+            ataques[i].objeto.transform.position = ataques[i].inicio;
+        }
+    }
+
+    private void MoverAtaques()
+    {
+        for (int i = 0; i < ataques.Length; i++)
+        {
+            Ataque ataque = ataques[i];
+            Vector2 destino = atacks[i] ? ataque.fin : ataque.inicio;
+            ataque.objeto.transform.position = Vector2.MoveTowards(
+                ataque.objeto.transform.position,
+                destino,
+                ataque.velocidad * FactorVelocidad * Time.deltaTime);
+        }
     }
 
     private void MoveVenom()
@@ -605,236 +507,26 @@ public class VenomControler : MonoBehaviour
             venom.transform.position = Vector2.MoveTowards(venom.transform.position, posInicial_venom, velocidad_venom * Time.deltaTime);
         }
     }
+
     private void DefeatVenom()
     {
         venom_defeat.transform.position = Vector2.MoveTowards(venom_defeat.transform.position, posFinal_venom_defeat, velocidad_venom * Time.deltaTime);
+
+        if (!victoriaEnMarcha && Vector2.Distance(venom_defeat.transform.position, posFinal_venom_defeat) <= 0.02f)
+        {
+            victoriaEnMarcha = true;
+            StartCoroutine(VictoriaEnCincoSegundos());
+        }
     }
 
-    private void AtackInundacion()
+    IEnumerator VictoriaEnCincoSegundos()
     {
-        if (atacks[0])
-        {
-            inundacion.transform.position = Vector2.MoveTowards(inundacion.transform.position, posFinal_inundacion, velocidad_inundacion * Time.deltaTime);
-        }
-        else
-        {
-            inundacion.transform.position = Vector2.MoveTowards(inundacion.transform.position, posInicial_inundacion, velocidad_inundacion * Time.deltaTime);
-        }
-    }
-    private void AtackCascada1()
-    {
+        yield return new WaitForSecondsRealtime(5f);
 
-        if (atacks[1])
+        if (!victoriaLista)
         {
-            cascada1.transform.position = Vector2.MoveTowards(cascada1.transform.position, posFinal_cascada1, velocidad_cascadas * Time.deltaTime);
-        }
-        else
-        {
-            cascada1.transform.position = Vector2.MoveTowards(cascada1.transform.position, posInicial_cascada1, velocidad_cascadas * Time.deltaTime);
-        }
-    }
-    private void AtackCascada2()
-    {
-
-        if (atacks[2])
-        {
-            cascada2.transform.position = Vector2.MoveTowards(cascada2.transform.position, posFinal_cascada2, velocidad_cascadas * Time.deltaTime);
-        }
-        else
-        {
-            cascada2.transform.position = Vector2.MoveTowards(cascada2.transform.position, posInicial_cascada2, velocidad_cascadas * Time.deltaTime);
-        }
-    }
-    private void AtackCascada3()
-    {
-
-        if (atacks[3])
-        {
-            cascada3.transform.position = Vector2.MoveTowards(cascada3.transform.position, posFinal_cascada3, velocidad_cascadas * Time.deltaTime);
-        }
-        else
-        {
-            cascada3.transform.position = Vector2.MoveTowards(cascada3.transform.position, posInicial_cascada3, velocidad_cascadas * Time.deltaTime);
-        }
-    }
-    private void AtackPuno1()
-    {
-
-        if (atacks[4])
-        {
-            puno1.transform.position = Vector2.MoveTowards(puno1.transform.position, posFinal_puno1, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno1.transform.position = Vector2.MoveTowards(puno1.transform.position, posInicial_puno1, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno2()
-    {
-
-        if (atacks[5])
-        {
-            puno2.transform.position = Vector2.MoveTowards(puno2.transform.position, posFinal_puno2, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno2.transform.position = Vector2.MoveTowards(puno2.transform.position, posInicial_puno2, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno3()
-    {
-
-        if (atacks[6])
-        {
-            puno3.transform.position = Vector2.MoveTowards(puno3.transform.position, posFinal_puno3, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno3.transform.position = Vector2.MoveTowards(puno3.transform.position, posInicial_puno3, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno4()
-    {
-
-        if (atacks[7])
-        {
-            puno4.transform.position = Vector2.MoveTowards(puno4.transform.position, posFinal_puno4, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno4.transform.position = Vector2.MoveTowards(puno4.transform.position, posInicial_puno4, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno5()
-    {
-
-        if (atacks[8])
-        {
-            puno5.transform.position = Vector2.MoveTowards(puno5.transform.position, posFinal_puno5, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno5.transform.position = Vector2.MoveTowards(puno5.transform.position, posInicial_puno5, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno6()
-    {
-
-        if (atacks[9])
-        {
-            puno6.transform.position = Vector2.MoveTowards(puno6.transform.position, posFinal_puno6, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno6.transform.position = Vector2.MoveTowards(puno6.transform.position, posInicial_puno6, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno7()
-    {
-
-        if (atacks[10])
-        {
-            puno7.transform.position = Vector2.MoveTowards(puno7.transform.position, posFinal_puno7, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno7.transform.position = Vector2.MoveTowards(puno7.transform.position, posInicial_puno7, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackPuno8()
-    {
-
-        if (atacks[11])
-        {
-            puno8.transform.position = Vector2.MoveTowards(puno8.transform.position, posFinal_puno8, velocidad_punos * Time.deltaTime);
-        }
-        else
-        {
-            puno8.transform.position = Vector2.MoveTowards(puno8.transform.position, posInicial_puno8, velocidad_punos * Time.deltaTime);
-        }
-    }
-    private void AtackBola1()
-    {
-
-        if (atacks[12])
-        {
-            bola1.transform.position = Vector2.MoveTowards(bola1.transform.position, posFinal_bola1, velocidad_bolas * Time.deltaTime);
-        }
-        else
-        {
-            bola1.transform.position = Vector2.MoveTowards(bola1.transform.position, posInicial_bola1, velocidad_bolas * Time.deltaTime);
-        }
-    }
-    private void AtackBola2()
-    {
-
-        if (atacks[13])
-        {
-            bola2.transform.position = Vector2.MoveTowards(bola2.transform.position, posFinal_bola2, velocidad_bolas * Time.deltaTime);
-        }
-        else
-        {
-            bola2.transform.position = Vector2.MoveTowards(bola2.transform.position, posInicial_bola2, velocidad_bolas * Time.deltaTime);
-        }
-    }
-    private void AtackBola3()
-    {
-
-        if (atacks[14])
-        {
-            bola3.transform.position = Vector2.MoveTowards(bola3.transform.position, posFinal_bola3, velocidad_bolas * Time.deltaTime);
-        }
-        else
-        {
-            bola3.transform.position = Vector2.MoveTowards(bola3.transform.position, posInicial_bola3, velocidad_bolas * Time.deltaTime);
-        }
-    }
-    private void AtackBola4()
-    {
-
-        if (atacks[15])
-        {
-            bola4.transform.position = Vector2.MoveTowards(bola4.transform.position, posFinal_bola4, velocidad_bolas * Time.deltaTime);
-        }
-        else
-        {
-            bola4.transform.position = Vector2.MoveTowards(bola4.transform.position, posInicial_bola4, velocidad_bolas * Time.deltaTime);
-        }
-    }
-    private void AtackBola5()
-    {
-
-        if (atacks[16])
-        {
-            bola5.transform.position = Vector2.MoveTowards(bola5.transform.position, posFinal_bola5, velocidad_bolas * Time.deltaTime);
-        }
-        else
-        {
-            bola5.transform.position = Vector2.MoveTowards(bola5.transform.position, posInicial_bola5, velocidad_bolas * Time.deltaTime);
-        }
-    }
-    private void AtackPincho1()
-    {
-
-        if (atacks[17])
-        {
-            pincho1.transform.position = Vector2.MoveTowards(pincho1.transform.position, posFinal_pincho1, velocidad_pinchos * Time.deltaTime);
-        }
-        else
-        {
-            pincho1.transform.position = Vector2.MoveTowards(pincho1.transform.position, posInicial_pincho1, velocidad_pinchos * Time.deltaTime);
-        }
-    }
-    private void AtackPincho2()
-    {
-
-        if (atacks[18])
-        {
-            pincho2.transform.position = Vector2.MoveTowards(pincho2.transform.position, posFinal_pincho2, velocidad_pinchos * Time.deltaTime);
-        }
-        else
-        {
-            pincho2.transform.position = Vector2.MoveTowards(pincho2.transform.position, posInicial_pincho2, velocidad_pinchos * Time.deltaTime);
+            victoriaLista = true;
+            Botones.CargarEscena(Botones.FinalSceneName);
         }
     }
 }

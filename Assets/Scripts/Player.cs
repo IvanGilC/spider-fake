@@ -18,6 +18,7 @@ public class Player : MonoBehaviour
     Vector2 velocidad = Vector2.zero;
     GameController gameController;
     public GameController gameController2;
+    VenomControler venomControler;
     float nextDeathTime;
 
     //Audios
@@ -31,6 +32,7 @@ public class Player : MonoBehaviour
     public Vector2 speedSwing;
     public Transform firePoint;
     SpriteRenderer spriteRenderer;
+    Vector2 nodoAnclajeLocal = Vector2.zero;
 
     //Variables para mirada
     bool ready, wait;
@@ -44,7 +46,7 @@ public class Player : MonoBehaviour
     public Vector2 speedClimb;
 
     //Respawn y Checkpoints
-    Vector2 respawnPoint;
+    Vector3 respawnPoint;
 
     /*//Variables de salto
     [Header("Salto")]
@@ -60,6 +62,7 @@ public class Player : MonoBehaviour
 
 
         gameController = FindObjectOfType(typeof(GameController)) as GameController;
+        venomControler = FindObjectOfType<VenomControler>();
         mState = States.Idle;
         rb = GetComponent<Rigidbody2D>();
         boxColl = GetComponentInChildren<BoxCollider2D>();
@@ -402,8 +405,9 @@ public class Player : MonoBehaviour
                 springJoint.enabled = true;
 
                 springJoint.connectedBody = nodo.GetComponent<Rigidbody2D>();
+                springJoint.connectedAnchor = nodoAnclajeLocal;
                 lineRend.SetPosition(0, firePoint.position);
-                lineRend.SetPosition(1, nodo.transform.position);
+                lineRend.SetPosition(1, nodo.transform.TransformPoint(nodoAnclajeLocal));
 
                 if (gameController != null)
                 {
@@ -468,6 +472,39 @@ public class Player : MonoBehaviour
         }
     }
 
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        ComprobarTriggerMuerte(collision);
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        ComprobarTriggerMuerte(collision);
+    }
+
+    //Los ataques del jefe son triggers de la capa Muerte: cualquier contacto mata.
+    public void ComprobarTriggerMuerte(Collider2D collision)
+    {
+        if (collision == null)
+        {
+            return;
+        }
+
+        if (venomControler != null && VenomControler.immortality)
+        {
+            return;
+        }
+
+        bool esMuerte = collision.gameObject.layer == LayerMask.NameToLayer("Muerte") ||
+                        collision.CompareTag("Muerte") ||
+                        collision.transform.root.CompareTag("Muerte");
+
+        if (esMuerte && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+        {
+            muerteJugador();
+        }
+    }
+
     /*private void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.transform.localEulerAngles.z != 0)
@@ -481,11 +518,16 @@ public class Player : MonoBehaviour
 
     public void guardarCheckpoint(Vector2 puntoNuevo)
     {
-        respawnPoint = puntoNuevo;
+        respawnPoint = new Vector3(puntoNuevo.x, puntoNuevo.y, transform.position.z);
         if (gameController != null)
         {
             gameController.ejecutarAudio(1, 0.05f);
         }
+    }
+
+    public void EstablecerRespawn(Vector3 punto)
+    {
+        respawnPoint = punto;
     }
 
     public void guardarNodo(GameObject nodoNuevo)
@@ -496,6 +538,12 @@ public class Player : MonoBehaviour
         }
 
         nodo = nodoNuevo;
+
+        //El enganche se hace en el centro del collider del nodo (la punta del gancho),
+        //no en el pivote del sprite.
+        Collider2D colliderNodo = nodoNuevo.GetComponent<Collider2D>();
+        nodoAnclajeLocal = colliderNodo != null ? colliderNodo.offset : Vector2.zero;
+
         spriteRenderer = nodo.GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
         {
@@ -511,6 +559,7 @@ public class Player : MonoBehaviour
         }
 
         spriteRenderer = null;
+        nodoAnclajeLocal = Vector2.zero;
         nodo = null;
     }
 
@@ -523,6 +572,7 @@ public class Player : MonoBehaviour
         lineRend.enabled = false;
         springJoint.enabled = false;
         springJoint.connectedBody = null;
+        springJoint.connectedAnchor = Vector2.zero;
         quitarNodo();
     }
 
@@ -544,6 +594,11 @@ public class Player : MonoBehaviour
         if (correr != null)
         {
             correr.Pause();
+        }
+
+        if (venomControler != null)
+        {
+            venomControler.ReiniciarSecuenciaPorMuerte();
         }
 
         if (gameController != null)

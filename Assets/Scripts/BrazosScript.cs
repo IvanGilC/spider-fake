@@ -22,6 +22,11 @@ public class BrazosScript : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (playerScript != null)
+        {
+            playerScript.ComprobarTriggerMuerte(collision);
+        }
+
         //Si colisiona con un nodo guardamos el objeto
         if (collision.tag == "Nodo")
         {
@@ -40,6 +45,11 @@ public class BrazosScript : MonoBehaviour
 
     private void OnTriggerStay2D(Collider2D collision)
     {
+        if (playerScript != null)
+        {
+            playerScript.ComprobarTriggerMuerte(collision);
+        }
+
         if (playerScript != null && numeroNodos == 1 && collision.tag == "Nodo" && playerScript.mState != Player.States.Swing)
         {
             playerScript.guardarNodo(collision.gameObject);
