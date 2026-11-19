@@ -16,6 +16,16 @@ public class VenomControler : MonoBehaviour
     private static bool mv_venom_defeat = false;
     private static bool victoriaLista = false;
 
+    //Intro: Venom sube a su posicion antes de que empiecen los ataques.
+    private static bool introEnMarcha = false;
+    private static bool bloqueoJugador = false;
+
+    //El Player lo consulta para no moverse mientras dura la intro.
+    public bool JugadorBloqueado
+    {
+        get { return referenciasOk && bloqueoJugador; }
+    }
+
     //Secuencia fija de ataques. Cada oleada usa los siguientes indices de esta lista.
     //0 inundacion, 1-3 cascadas, 4-11 punos, 12-16 bolas, 17-18 pinchos.
     private static readonly int[] patronAtaques = new int[]
@@ -128,6 +138,8 @@ public class VenomControler : MonoBehaviour
         mv_venom_defeat = false;
         immortality = false;
         victoriaLista = false;
+        introEnMarcha = false;
+        bloqueoJugador = false;
     }
 
     //Devuelve la referencia del Inspector o, si falta, la busca por nombre avisando una sola vez.
@@ -297,6 +309,25 @@ public class VenomControler : MonoBehaviour
             DefeatVenom();
         }
 
+        MoveVenom();
+
+        //Mientras Venom sube a su posicion no se ejecuta ningun ataque.
+        if (introEnMarcha)
+        {
+            if (Vector2.Distance(venom.transform.position, posFinal_venom) <= 0.05f)
+            {
+                introEnMarcha = false;
+                bloqueoJugador = false;
+
+                if (!derrotaIniciada && lifes > 0)
+                {
+                    startTareas = true;
+                }
+            }
+
+            return;
+        }
+
         if (startTareas)
         {
             startTareas = false;
@@ -311,7 +342,6 @@ public class VenomControler : MonoBehaviour
             }
         }
 
-        MoveVenom();
         MoverAtaques();
     }
 
@@ -322,13 +352,23 @@ public class VenomControler : MonoBehaviour
             return;
         }
 
-        if (lifes == 6)
-        {
-            startTareas = true;
-        }
+        bool primerToque = lifes == 6;
 
         lifes--;
         startFight = true;
+
+        if (primerToque)
+        {
+            //El primer toque hace que Venom suba a su posicion.
+            //Hasta que llegue no hay ataques y el jugador no puede moverse.
+            mv_venom = true;
+            introEnMarcha = true;
+            bloqueoJugador = true;
+        }
+        else
+        {
+            startTareas = true;
+        }
 
         if (lifes == 0)
         {
@@ -399,38 +439,23 @@ public class VenomControler : MonoBehaviour
             return;
         }
 
+        ReiniciarPeleaPorMuerte();
+    }
+
+    //El respawn del jugador reinicia la pelea completa: vidas, campana, Venom y ataques vuelven al inicio.
+    public void ReiniciarPeleaPorMuerte()
+    {
+        if (!referenciasOk)
+        {
+            return;
+        }
+
         if (animator != null)
         {
             animator.Play("fade_Out_In");
         }
 
         RestartPositions();
-    }
-
-    //Se llama cuando el jugador muere: la secuencia vuelve a empezar desde el primer ataque.
-    public void ReiniciarSecuenciaPorMuerte()
-    {
-        if (!referenciasOk || !startFight || lifes <= 0 || mv_venom_defeat)
-        {
-            return;
-        }
-
-        StopAllCoroutines();
-        startTareas = false;
-        TurnToOriginalPositions();
-        ReposicionarAtaquesEnInicio();
-        indicePatron = 0;
-        StartCoroutine(ReanudarTrasMuerte());
-    }
-
-    IEnumerator ReanudarTrasMuerte()
-    {
-        yield return new WaitForSecondsRealtime(0.8f);
-
-        if (!derrotaIniciada && startFight && lifes > 0)
-        {
-            startTareas = true;
-        }
     }
 
     private void RestartPositions()

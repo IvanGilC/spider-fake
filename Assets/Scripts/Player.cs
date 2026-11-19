@@ -47,6 +47,7 @@ public class Player : MonoBehaviour
 
     //Respawn y Checkpoints
     Vector3 respawnPoint;
+    bool movimientoCongelado;
 
     /*//Variables de salto
     [Header("Salto")]
@@ -92,6 +93,19 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+
+        //Durante la entrada del jefe el jugador no se mueve, pero su animacion sigue.
+        if (venomControler != null && venomControler.JugadorBloqueado)
+        {
+            CongelarMovimiento();
+            return;
+        }
+
+        if (movimientoCongelado)
+        {
+            movimientoCongelado = false;
+            rb.gravityScale = gravedadInicial;
+        }
 
         /*//Dibujar rayo hacia abajo etc
         Debug.DrawRay(transform.position, Vector3.down *20, Color.red);
@@ -439,6 +453,23 @@ public class Player : MonoBehaviour
         }
     }
 
+    //Inmoviliza al jugador sin parar el Animator: la animacion de idle sigue reproduciendose.
+    private void CongelarMovimiento()
+    {
+        if (!movimientoCongelado)
+        {
+            movimientoCongelado = true;
+            ReiniciarEstado();
+            rb.gravityScale = 0f;
+            s_animator.SetInteger("State", 0);
+        }
+
+        moveX = 0f;
+        moveY = 0f;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+    }
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
         /*Debug.Log(collision.gameObject.transform.localEulerAngles.z);
@@ -499,10 +530,35 @@ public class Player : MonoBehaviour
                         collision.CompareTag("Muerte") ||
                         collision.transform.root.CompareTag("Muerte");
 
-        if (esMuerte && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+        if (!esMuerte || boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
         {
-            muerteJugador();
+            return;
         }
+
+        //El trigger de los brazos tiene un radio grande para poder engancharse a los ganchos.
+        //No cuenta como contacto: solo se muere si el ataque toca el cuerpo real del jugador.
+        if (!TocaCuerpo(collision))
+        {
+            return;
+        }
+
+        muerteJugador();
+    }
+
+    private bool TocaCuerpo(Collider2D otro)
+    {
+        if (boxColl == null || otro == null)
+        {
+            return true;
+        }
+
+        ColliderDistance2D distancia = otro.Distance(boxColl);
+        if (!distancia.isValid)
+        {
+            return true;
+        }
+
+        return distancia.isOverlapped || distancia.distance <= 0.05f;
     }
 
     /*private void OnCollisionStay2D(Collision2D collision)
@@ -598,7 +654,7 @@ public class Player : MonoBehaviour
 
         if (venomControler != null)
         {
-            venomControler.ReiniciarSecuenciaPorMuerte();
+            venomControler.ReiniciarPeleaPorMuerte();
         }
 
         if (gameController != null)
