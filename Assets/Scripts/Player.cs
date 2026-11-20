@@ -1,28 +1,35 @@
-
-using Cinemachine;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Player : MonoBehaviour
 {
     public enum States { Idle, Walk, Jump, Climb, Swing, Climb_Not_Moving };
     public States mState;
-    Rigidbody2D rb;
+
     public Vector2 speed;
     public float moveX, moveY;
     public float gravedadInicial;
-    public float maxSpeed;
-    Vector2 velocidad = Vector2.zero;
+    public float maxSpeed;                      //Sin uso en este script (se conserva por el Inspector)
+    public GameController gameController2;      //Sin uso en este script (se conserva por el Inspector)
+
+    [Header("Debug")]
+    [SerializeField] private bool inmortal = false;   //Marcala en el Inspector para que el jugador no muera
+
+    public bool Inmortal
+    {
+        get { return inmortal; }
+        set { inmortal = value; }
+    }
+
+    Rigidbody2D rb;
     GameController gameController;
-    public GameController gameController2;
     VenomControler venomControler;
     float nextDeathTime;
 
+    //Capas (se calculan una sola vez)
+    int mascaraEscalable, mascaraCoche, mascaraMuerte, capaMuerte;
+
     //Audios
-    AudioSource correr, viento;
+    AudioSource correr;
     public AudioClip correrAudio, vientoAudio;
 
     //Variables para balanceo
@@ -32,12 +39,13 @@ public class Player : MonoBehaviour
     public Vector2 speedSwing;
     public Transform firePoint;
     SpriteRenderer spriteRenderer;
+    Rigidbody2D nodoRb;
     Vector2 nodoAnclajeLocal = Vector2.zero;
 
     //Variables para mirada
     bool ready, wait;
-    String motivo;
-    float startTime, pressTime, countdown;
+    string motivo;
+    float pressTime, countdown;
 
     Animator s_animator;
 
@@ -48,22 +56,33 @@ public class Player : MonoBehaviour
     //Respawn y Checkpoints
     Vector3 respawnPoint;
     bool movimientoCongelado;
+    bool cargandoEscena;
 
-    /*//Variables de salto
-    [Header("Salto")]
-    [SerializeField] private float fuerzaDeSalto;
-    [SerializeField] private LayerMask queEsSuelo;
-    [SerializeField] private Transform controladorSuelo;
-    [SerializeField] private Vector3 dimensionesCaja;
-    [SerializeField] private bool enSuelo;*/
+    private bool TocaEscalable
+    {
+        get { return boxColl.IsTouchingLayers(mascaraEscalable); }
+    }
 
-    // Start is called before the first frame update
+    private bool TocaCoche
+    {
+        get { return boxColl.IsTouchingLayers(mascaraCoche); }
+    }
+
+    void Awake()
+    {
+        //Se guarda aqui para que VenomControler.Start (que lo puede sobrescribir) siempre vaya despues.
+        respawnPoint = transform.position;
+
+        mascaraEscalable = LayerMask.GetMask("Escalable");
+        mascaraCoche = LayerMask.GetMask("Coche");
+        mascaraMuerte = LayerMask.GetMask("Muerte");
+        capaMuerte = LayerMask.NameToLayer("Muerte");
+    }
+
     void Start()
     {
-
-
-        gameController = FindObjectOfType(typeof(GameController)) as GameController;
-        venomControler = FindObjectOfType<VenomControler>();
+        gameController = FindFirstObjectByType<GameController>();
+        venomControler = FindFirstObjectByType<VenomControler>();
         mState = States.Idle;
         rb = GetComponent<Rigidbody2D>();
         boxColl = GetComponentInChildren<BoxCollider2D>();
@@ -78,22 +97,17 @@ public class Player : MonoBehaviour
         springJoint.enabled = false;
         nodo = null;
 
-        //mirada
+        //Mirada
         countdown = 2.0f;
         ready = false;
         wait = false;
-
-        //Respawn
-        respawnPoint = transform.position;
 
         //Audio
         crearCorrer();
     }
 
-    // Update is called once per frame
     void Update()
     {
-
         //Durante la entrada del jefe el jugador no se mueve, pero su animacion sigue.
         if (venomControler != null && venomControler.JugadorBloqueado)
         {
@@ -107,30 +121,39 @@ public class Player : MonoBehaviour
             rb.gravityScale = gravedadInicial;
         }
 
-        /*//Dibujar rayo hacia abajo etc
-        Debug.DrawRay(transform.position, Vector3.down *20, Color.red);
-        RaycastHit hit; //???
-        if(Physics.Raycast(transform.position, Vector3.down *20, out hit))
-        {
-            if(hit.transform.tag == "etiqueta suelo") //para ver si te chocas con el suelo
-            {
-                Debug.Log("Suelo");
-            }
-        }*/
+        ActualizarEstado(TocaEscalable, TocaCoche);
+        EjecutarEstado();
 
-        //Debug.Log(boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")));
+        //Si se sale de Idle con una mirada en curso (arriba/abajo), se cancela para que no se quede atascada.
+        if (mState != States.Idle && ready)
+        {
+            ready = false;
+            wait = false;
+            if (gameController != null)
+            {
+                gameController.restartOffset();
+            }
+        }
+    }
+
+    // ---------- Maquina de estados: transiciones ----------
+
+    private void ActualizarEstado(bool escalable, bool coche)
+    {
+        Vector2 vel = rb.linearVelocity;
+
         switch (mState)
         {
             case States.Idle:
-                if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
+                if (escalable && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
                 }
-                else if (rb.linearVelocity.y != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+                else if (vel.y != 0.0f && !coche)
                 {
                     mState = States.Jump;
                 }
-                else if ((rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.linearVelocity.x != 0.0f))
+                else if ((vel.y == 0.0f && vel.x != 0.0f) || (coche && vel.x != 0.0f))
                 {
                     mState = States.Walk;
                 }
@@ -142,24 +165,21 @@ public class Player : MonoBehaviour
                     correr.Pause();
                 }
 
-                if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
+                if (escalable && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
                 }
-                else if (rb.linearVelocity.y != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && !boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+                else if (vel.y != 0.0f && !escalable && !coche)
                 {
                     mState = States.Jump;
                 }
-                else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
+                else if (vel.y == 0.0f && vel.x == 0.0f)
                 {
                     mState = States.Idle;
                 }
-                else
+                else if (correr != null)
                 {
-                    if (correr != null)
-                    {
-                        correr.UnPause();
-                    }
+                    correr.UnPause();
                 }
                 break;
 
@@ -169,7 +189,7 @@ public class Player : MonoBehaviour
                     gameController.restartShake();
                 }
 
-                if (boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")) && Input.GetKeyDown("x"))
+                if (escalable && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
                 }
@@ -177,59 +197,39 @@ public class Player : MonoBehaviour
                 {
                     mState = States.Swing;
                 }
-                else if ((rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.linearVelocity.x == 0.0f))
+                else if ((vel.y == 0.0f && vel.x == 0.0f) || (coche && vel.x == 0.0f))
                 {
                     mState = States.Idle;
                 }
-                else if ((rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f && !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable"))) || (boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")) && rb.linearVelocity.x != 0.0f))
+                else if ((vel.y == 0.0f && vel.x != 0.0f && !escalable) || (coche && vel.x != 0.0f))
                 {
                     mState = States.Walk;
                 }
                 break;
 
             case States.Climb:
-                if (rb.linearVelocity.y == 0.0f)
+                if (vel.y == 0.0f)
                 {
                     mState = States.Climb_Not_Moving;
                 }
-                if (!Input.GetKey("x") || !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")))
+
+                if (!Input.GetKey("x") || !escalable)
                 {
                     rb.gravityScale = gravedadInicial;
-                    if (rb.linearVelocity.y != 0.0f)
-                    {
-                        mState = States.Jump;
-                    }
-                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
-                    {
-                        mState = States.Idle;
-                    }
-                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f)
-                    {
-                        mState = States.Walk;
-                    }
+                    mState = EstadoSegunVelocidad();
                 }
                 break;
 
             case States.Climb_Not_Moving:
-                if (rb.linearVelocity.y != 0.0f)
+                if (vel.y != 0.0f)
                 {
                     mState = States.Climb;
                 }
-                if (!Input.GetKey("x") || !boxColl.IsTouchingLayers(LayerMask.GetMask("Escalable")))
+
+                if (!Input.GetKey("x") || !escalable)
                 {
                     rb.gravityScale = gravedadInicial;
-                    if (rb.linearVelocity.y != 0.0f)
-                    {
-                        mState = States.Jump;
-                    }
-                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
-                    {
-                        mState = States.Idle;
-                    }
-                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f)
-                    {
-                        mState = States.Walk;
-                    }
+                    mState = EstadoSegunVelocidad();
                 }
                 break;
 
@@ -241,100 +241,58 @@ public class Player : MonoBehaviour
                         gameController.restartVision();
                     }
 
-                    lineRend.enabled = false;
-                    springJoint.enabled = false;
-                    springJoint.connectedBody = null;
+                    DesactivarBalanceo();
                     quitarNodo();
-
-                    if (rb.linearVelocity.y != 0.0f)
-                    {
-                        mState = States.Jump;
-                    }
-                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x == 0.0f)
-                    {
-                        mState = States.Idle;
-                    }
-                    else if (rb.linearVelocity.y == 0.0f && rb.linearVelocity.x != 0.0f)
-                    {
-                        mState = States.Walk;
-                    }
+                    mState = EstadoSegunVelocidad();
                 }
                 break;
+        }
+    }
 
+    //Estado al que se pasa al soltarse de una escalada o un balanceo.
+    private States EstadoSegunVelocidad()
+    {
+        Vector2 vel = rb.linearVelocity;
+
+        if (vel.y != 0.0f)
+        {
+            return States.Jump;
         }
 
+        return vel.x == 0.0f ? States.Idle : States.Walk;
+    }
+
+    // ---------- Maquina de estados: comportamiento ----------
+
+    private void EjecutarEstado()
+    {
         switch (mState)
         {
             case States.Idle:
-                //animacion de Idle
                 s_animator.SetInteger("State", 0);
                 moveX = Input.GetAxisRaw("Horizontal");
                 moveY = 0.0f;
-                
+
                 if (Input.GetKeyDown("space"))
                 {
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
                 }
 
                 rb.linearVelocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.linearVelocity.y);
-
-                //Mirar hacia abajo o hacia arriba
-                if ((Input.GetKeyDown("down") && !ready))
-                {
-                    startTime = Time.time;
-                    pressTime = startTime + countdown;
-                    ready = true;
-                    motivo = "down";
-                }
-
-                if ((Input.GetKeyDown("up") && !ready))
-                {
-                    startTime = Time.time;
-                    pressTime = startTime + countdown;
-                    ready = true;
-                    motivo = "up";
-                }
-
-                if ((Input.GetKeyUp("down") || Input.GetKeyUp("up"))){
-                    ready = false;
-                    wait = false;
-                    if (gameController != null)
-                    {
-                        gameController.restartOffset();
-                    }
-                }
-
-                if(Time.time >= pressTime && ready && !wait)
-                {
-                    if (gameController != null)
-                    {
-                        gameController.changeLookCamera(motivo, wait);
-                    }
-
-                    wait = true;
-                }
+                GestionarMirada();
                 break;
 
             case States.Walk:
-
                 if (correr != null)
                 {
                     correr.UnPause();
                 }
-                //animacion de Walk
+
                 s_animator.SetInteger("State", 1);
                 moveX = Input.GetAxisRaw("Horizontal");
                 moveY = 0.0f;
-                
-                if (moveX < 0.0f)
-                {
-                    transform.localScale = new Vector3(-Math.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-                }
-                else if(moveX > 0.0f)
-                {
-                    transform.localScale = new Vector3(Math.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-                }
-                
+                Orientar(moveX);
+
                 if (Input.GetKeyDown("space"))
                 {
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
@@ -344,21 +302,14 @@ public class Player : MonoBehaviour
                 break;
 
             case States.Jump:
-                //animacion de jump
                 s_animator.SetInteger("State", 2);
                 moveX = Input.GetAxisRaw("Horizontal");
                 moveY = 0f;
-                if (moveX < 0.0f)
-                {
-                    transform.localScale = new Vector3(-Math.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-                }
-                else if (moveX > 0.0f)
-                {
-                    transform.localScale = new Vector3(Math.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
-                }
+                Orientar(moveX);
+
                 if (gameController != null)
                 {
-                    if(rb.linearVelocity.y < -15)
+                    if (rb.linearVelocity.y < -15)
                     {
                         gameController.caidaCamera();
                     }
@@ -367,49 +318,36 @@ public class Player : MonoBehaviour
                         gameController.restartShake();
                     }
                 }
+
                 rb.linearVelocity = new Vector2(speed.x * moveX * Time.fixedDeltaTime, rb.linearVelocity.y);
                 break;
 
             case States.Climb:
-
-                s_animator.SetInteger("State", 3);
-                
-                moveY = Input.GetAxisRaw("Vertical");
-                moveX = Input.GetAxisRaw("Horizontal");
-                rb.gravityScale = 0;
-                
-                if (Input.GetKeyDown("space") && moveY == 0)
-                {
-                    rb.gravityScale = gravedadInicial;
-                    rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
-                    mState = States.Jump;
-                }
-                    
-                rb.linearVelocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
-                break;
-
             case States.Climb_Not_Moving:
-                s_animator.SetInteger("State", 4);
-
-                moveY = Input.GetAxisRaw("Vertical");
-                moveX = Input.GetAxisRaw("Horizontal");
-                rb.gravityScale = 0;
-                if (Input.GetKeyDown("space"))
                 {
-                    rb.gravityScale = gravedadInicial;
-                    rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
-                    mState = States.Jump;
-                }
+                    //Quieto en la pared se puede saltar siempre; moviendose, solo con la direccion vertical soltada.
+                    bool quieto = mState == States.Climb_Not_Moving;
 
-                rb.linearVelocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
+                    s_animator.SetInteger("State", quieto ? 4 : 3);
+                    moveY = Input.GetAxisRaw("Vertical");
+                    moveX = Input.GetAxisRaw("Horizontal");
+                    rb.gravityScale = 0;
+
+                    if (Input.GetKeyDown("space") && (quieto || moveY == 0))
+                    {
+                        rb.gravityScale = gravedadInicial;
+                        rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
+                        mState = States.Jump;
+                    }
+
+                    rb.linearVelocity = new Vector2(0f, speedClimb.y * moveY * Time.fixedDeltaTime);
+                }
                 break;
 
             case States.Swing:
                 if (nodo == null)
                 {
-                    lineRend.enabled = false;
-                    springJoint.enabled = false;
-                    springJoint.connectedBody = null;
+                    DesactivarBalanceo();
                     mState = States.Jump;
                     break;
                 }
@@ -418,7 +356,11 @@ public class Player : MonoBehaviour
                 lineRend.enabled = true;
                 springJoint.enabled = true;
 
-                springJoint.connectedBody = nodo.GetComponent<Rigidbody2D>();
+                if (springJoint.connectedBody != nodoRb)
+                {
+                    springJoint.connectedBody = nodoRb;
+                }
+
                 springJoint.connectedAnchor = nodoAnclajeLocal;
                 lineRend.SetPosition(0, firePoint.position);
                 lineRend.SetPosition(1, nodo.transform.TransformPoint(nodoAnclajeLocal));
@@ -429,16 +371,16 @@ public class Player : MonoBehaviour
                 }
 
                 moveX = Input.GetAxisRaw("Horizontal");
-                if(moveX != 0) {
+                if (moveX != 0)
+                {
                     rb.AddForce(new Vector2(speedSwing.x * moveX * Time.fixedDeltaTime, 0f));
                 }
 
                 if (Input.GetKeyDown("space"))
                 {
-                    lineRend.enabled = false;
-                    springJoint.enabled = false;
-                    springJoint.connectedBody = null;
+                    DesactivarBalanceo();
                     quitarNodo();
+
                     if (gameController != null)
                     {
                         gameController.restartVision();
@@ -447,10 +389,68 @@ public class Player : MonoBehaviour
                     rb.AddForce(new Vector2(speed.x * moveX * Time.fixedDeltaTime, speed.y * 1f * Time.fixedDeltaTime));
                     mState = States.Jump;
                 }
-
-
                 break;
         }
+    }
+
+    //Mirar hacia arriba o hacia abajo manteniendo la flecha (solo en Idle).
+    private void GestionarMirada()
+    {
+        if (Input.GetKeyDown("down") && !ready)
+        {
+            IniciarMirada("down");
+        }
+
+        if (Input.GetKeyDown("up") && !ready)
+        {
+            IniciarMirada("up");
+        }
+
+        if (Input.GetKeyUp("down") || Input.GetKeyUp("up"))
+        {
+            ready = false;
+            wait = false;
+            if (gameController != null)
+            {
+                gameController.restartOffset();
+            }
+        }
+
+        if (Time.time >= pressTime && ready && !wait)
+        {
+            if (gameController != null)
+            {
+                gameController.changeLookCamera(motivo, wait);
+            }
+
+            wait = true;
+        }
+    }
+
+    private void IniciarMirada(string direccion)
+    {
+        pressTime = Time.time + countdown;
+        ready = true;
+        motivo = direccion;
+    }
+
+    private void Orientar(float direccion)
+    {
+        if (direccion == 0f)
+        {
+            return;
+        }
+
+        Vector3 escala = transform.localScale;
+        escala.x = Mathf.Abs(escala.x) * Mathf.Sign(direccion);
+        transform.localScale = escala;
+    }
+
+    private void DesactivarBalanceo()
+    {
+        lineRend.enabled = false;
+        springJoint.enabled = false;
+        springJoint.connectedBody = null;
     }
 
     //Inmoviliza al jugador sin parar el Animator: la animacion de idle sigue reproduciendose.
@@ -462,6 +462,11 @@ public class Player : MonoBehaviour
             ReiniciarEstado();
             rb.gravityScale = 0f;
             s_animator.SetInteger("State", 0);
+
+            if (correr != null)
+            {
+                correr.Pause();
+            }
         }
 
         moveX = 0f;
@@ -470,14 +475,12 @@ public class Player : MonoBehaviour
         rb.angularVelocity = 0f;
     }
 
+    // ---------- Colisiones ----------
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        /*Debug.Log(collision.gameObject.transform.localEulerAngles.z);
-
-        gameObject.transform.localEulerAngles = collision.gameObject.transform.localEulerAngles * -1;*/
-
-        bool tocaCoche = boxColl.IsTouchingLayers(LayerMask.GetMask("Coche"));
-        bool tocaMuerte = collision.gameObject.tag == "Muerte" || boxColl.IsTouchingLayers(LayerMask.GetMask("Muerte"));
+        bool tocaCoche = TocaCoche;
+        bool tocaMuerte = collision.gameObject.tag == "Muerte" || boxColl.IsTouchingLayers(mascaraMuerte);
 
         if (tocaMuerte && !tocaCoche)
         {
@@ -486,21 +489,35 @@ public class Player : MonoBehaviour
 
         if (collision.gameObject.tag == "PuretaBoss")
         {
-            Botones.CargarEscena(Botones.FinalBossSceneName);
+            CargarEscenaUnaVez(Botones.FinalBossSceneName);
         }
 
-        if (collision.gameObject.tag == "Victoria" && VenomControler.PuedeGanar())
-        {
-            Botones.CargarEscena(Botones.FinalSceneName);
-        }
+        ComprobarVictoria(collision);
     }
 
     private void OnCollisionStay2D(Collision2D collision)
     {
+        ComprobarVictoria(collision);
+    }
+
+    private void ComprobarVictoria(Collision2D collision)
+    {
         if (collision.gameObject.tag == "Victoria" && VenomControler.PuedeGanar())
         {
-            Botones.CargarEscena(Botones.FinalSceneName);
+            CargarEscenaUnaVez(Botones.FinalSceneName);
         }
+    }
+
+    //OnCollisionStay se repite cada frame; asi la escena se pide una sola vez.
+    private void CargarEscenaUnaVez(string escena)
+    {
+        if (cargandoEscena)
+        {
+            return;
+        }
+
+        cargandoEscena = true;
+        Botones.CargarEscena(escena);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -526,11 +543,11 @@ public class Player : MonoBehaviour
             return;
         }
 
-        bool esMuerte = collision.gameObject.layer == LayerMask.NameToLayer("Muerte") ||
+        bool esMuerte = collision.gameObject.layer == capaMuerte ||
                         collision.CompareTag("Muerte") ||
                         collision.transform.root.CompareTag("Muerte");
 
-        if (!esMuerte || boxColl.IsTouchingLayers(LayerMask.GetMask("Coche")))
+        if (!esMuerte || TocaCoche)
         {
             return;
         }
@@ -561,16 +578,7 @@ public class Player : MonoBehaviour
         return distancia.isOverlapped || distancia.distance <= 0.05f;
     }
 
-    /*private void OnCollisionStay2D(Collision2D collision)
-    {
-        if (collision.gameObject.transform.localEulerAngles.z != 0)
-        {
-            Debug.Log("a");
-            rb.velocity = new Vector2(rb.velocity.x, 0);
-            rb.gravityScale = 0;
-
-        }
-    }*/
+    // ---------- Checkpoints, nodos y reinicio ----------
 
     public void guardarCheckpoint(Vector2 puntoNuevo)
     {
@@ -593,7 +601,14 @@ public class Player : MonoBehaviour
             return;
         }
 
+        //Si habia otro nodo resaltado, se le quita el color para que no se quede gris.
+        if (spriteRenderer != null && spriteRenderer.gameObject != nodoNuevo)
+        {
+            spriteRenderer.color = Color.white;
+        }
+
         nodo = nodoNuevo;
+        nodoRb = nodoNuevo.GetComponent<Rigidbody2D>();
 
         //El enganche se hace en el centro del collider del nodo (la punta del gancho),
         //no en el pivote del sprite.
@@ -615,25 +630,35 @@ public class Player : MonoBehaviour
         }
 
         spriteRenderer = null;
+        nodoRb = null;
         nodoAnclajeLocal = Vector2.zero;
         nodo = null;
     }
 
     public void ReiniciarEstado()
     {
+        if (rb == null)
+        {
+            return;
+        }
+
         mState = States.Idle;
         rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
         rb.gravityScale = gravedadInicial;
 
-        lineRend.enabled = false;
-        springJoint.enabled = false;
-        springJoint.connectedBody = null;
+        DesactivarBalanceo();
         springJoint.connectedAnchor = Vector2.zero;
         quitarNodo();
     }
 
     private void muerteJugador()
     {
+        if (inmortal)
+        {
+            return;
+        }
+
         if (Time.time < nextDeathTime)
         {
             return;
