@@ -9,6 +9,7 @@ public class Coches : MonoBehaviour
     Transform reachPoint;
     public float speed;
     GameController gameController;
+    ControladorVolumenes volumenes;
 
     // Start is called before the first frame update
     void Start()
@@ -20,6 +21,7 @@ public class Coches : MonoBehaviour
         }
 
         gameController = FindObjectOfType<GameController>();
+        volumenes = FindFirstObjectByType<ControladorVolumenes>();
     }
 
     // Update is called once per frame
@@ -42,7 +44,7 @@ public class Coches : MonoBehaviour
     {
         if(collision.tag == "Player" && gameController != null)
         {
-            gameController.ejecutarAudio(0,0.03f);
+            gameController.ejecutarAudio(0, volumenes != null ? volumenes.volumenBocina : 0.03f);
         }
     }
 }

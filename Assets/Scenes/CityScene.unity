@@ -13588,6 +13588,67 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 340578006159344984, guid: ca8aa03b6a76bf74ebc906f347b2aa88, type: 3}
   m_PrefabInstance: {fileID: 541129976}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &541287583
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 541287585}
+  - component: {fileID: 541287584}
+  m_Layer: 0
+  m_Name: ControladorVolumenes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &541287584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541287583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bca9d3957b156364c90b9dd59ca3aca9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControladorVolumenes
+  musicaPrincipal: {fileID: 243548784}
+  musicaSecundaria: {fileID: 492955836}
+  ambiente: {fileID: 494219220}
+  volumenMusicaPrincipal: 0.05
+  volumenMusicaSecundaria: 0.065
+  volumenAmbiente: 0.1
+  efectosMaestro: {fileID: 642762926}
+  volumenEfectosMaestro: 1
+  volumenColeccionable: 0.35
+  volumenWeb: 0.35
+  volumenMuerte: 0.07
+  volumenCheckpoint: 0.05
+  volumenBocina: 0.03
+  volumenCorrer: 0.3
+  volumenCampana: 0.5
+  volumenVenomInicio: 0.5
+  volumenVenomLostLife: 0.45
+--- !u!4 &541287585
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541287583}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &547516408
 GameObject:
   m_ObjectHideFlags: 0
@@ -28340,6 +28401,7 @@ MonoBehaviour:
   gravedadInicial: 2
   maxSpeed: 0
   gameController2: {fileID: 0}
+  inmortal: 0
   correrAudio: {fileID: 8300000, guid: 16b2029ee964a4448b6fccfd4a8c0eac, type: 3}
   vientoAudio: {fileID: 0}
   nodo: {fileID: 0}
@@ -53702,3 +53764,4 @@ SceneRoots:
   - {fileID: 298841080}
   - {fileID: 230086249}
   - {fileID: 352186266}
+  - {fileID: 541287585}

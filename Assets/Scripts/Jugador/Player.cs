@@ -31,6 +31,7 @@ public class Player : MonoBehaviour
     //Audios
     AudioSource correr;
     public AudioClip correrAudio, vientoAudio;
+    ControladorVolumenes volumenes;
 
     //Variables para balanceo
     private LineRenderer lineRend;
@@ -83,6 +84,7 @@ public class Player : MonoBehaviour
     {
         gameController = FindFirstObjectByType<GameController>();
         venomControler = FindFirstObjectByType<VenomControler>();
+        volumenes = FindFirstObjectByType<ControladorVolumenes>();
         mState = States.Idle;
         rb = GetComponent<Rigidbody2D>();
         boxColl = GetComponentInChildren<BoxCollider2D>();
@@ -590,7 +592,7 @@ public class Player : MonoBehaviour
         respawnPoint = new Vector3(puntoNuevo.x, puntoNuevo.y, transform.position.z);
         if (gameController != null)
         {
-            gameController.ejecutarAudio(1, 0.05f);
+            gameController.ejecutarAudio(1, volumenes != null ? volumenes.volumenCheckpoint : 0.05f);
         }
     }
 
@@ -706,7 +708,7 @@ public class Player : MonoBehaviour
         correr = gameObject.AddComponent<AudioSource>();
         correr.loop = true;
         correr.clip = correrAudio;
-        correr.volume = 0.3f;
+        correr.volume = Mathf.Clamp01(volumenes != null ? volumenes.volumenCorrer : 0.3f);
         correr.playOnAwake = true;
         correr.Play();
         correr.Pause();

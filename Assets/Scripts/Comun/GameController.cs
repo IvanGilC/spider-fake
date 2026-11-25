@@ -22,6 +22,7 @@ public class GameController : MonoBehaviour
     //Audios
     public AudioClip[] audios;
     private AudioSource controlAudio;
+    private ControladorVolumenes volumenes;
 
     // Start is called before the first frame update
     void Start()
@@ -77,6 +78,8 @@ public class GameController : MonoBehaviour
         {
             Debug.LogWarning("[GameController] No hay AudioSource para reproducir los sonidos del juego.");
         }
+
+        volumenes = FindFirstObjectByType<ControladorVolumenes>();
     }
 
     // Update is called once per frame
@@ -235,7 +238,7 @@ public class GameController : MonoBehaviour
             muertes.text = numMuertes.ToString();
         }
 
-        ejecutarAudio(2, 0.07f);
+        ejecutarAudio(2, volumenes != null ? volumenes.volumenMuerte : 0.07f);
     }
 
     public void coleccionableTake()
@@ -246,12 +249,12 @@ public class GameController : MonoBehaviour
             coleccionables.text = numColeccionables.ToString();
         }
 
-        reproducirSonidoComun("coleccionable", 0.35f);
+        reproducirSonidoComun("coleccionable", volumenes != null ? volumenes.volumenColeccionable : 0.35f);
     }
 
     public void webConectada()
     {
-        reproducirSonidoComun("spidermna_web", 0.35f);
+        reproducirSonidoComun("spidermna_web", volumenes != null ? volumenes.volumenWeb : 0.35f);
     }
 
     private void reproducirSonidoComun(string nombre, float volumen)
@@ -264,15 +267,18 @@ public class GameController : MonoBehaviour
     public void campanaGolpeada(bool primerToque)
     {
         AudioClip campana = Resources.Load<AudioClip>("Sounds/FinalBossScene/campana");
-        reproducirClip(campana, 0.5f);
+        reproducirClip(campana, volumenes != null ? volumenes.volumenCampana : 0.5f);
 
         if (primerToque)
         {
-            reproducirRecurso("Sounds/FinalBossScene/venom_inicio", 0.5f);
+            reproducirRecurso("Sounds/FinalBossScene/venom_inicio", volumenes != null ? volumenes.volumenVenomInicio : 0.5f);
         }
 
         float retraso = campana != null ? campana.length * 0.6f : 0.2f;
-        StartCoroutine(ReproducirTras(retraso, "Sounds/FinalBossScene/venom_lostlife", 0.45f));
+        StartCoroutine(ReproducirTras(
+            retraso,
+            "Sounds/FinalBossScene/venom_lostlife",
+            volumenes != null ? volumenes.volumenVenomLostLife : 0.45f));
     }
 
     private IEnumerator ReproducirTras(float espera, string ruta, float volumen)
