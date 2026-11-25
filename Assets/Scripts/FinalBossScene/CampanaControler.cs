@@ -51,6 +51,14 @@ public class CampanaControler : MonoBehaviour
             return;
         }
 
+        bool primerToque = posicion == 0;
+
+        GameController controlador = FindFirstObjectByType<GameController>();
+        if (controlador != null)
+        {
+            controlador.campanaGolpeada(primerToque);
+        }
+
         VenomControler.venomRestarVidas();
         posicion++;
 

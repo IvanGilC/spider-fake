@@ -246,7 +246,71 @@ public class GameController : MonoBehaviour
             coleccionables.text = numColeccionables.ToString();
         }
 
-        ejecutarAudio(1, 0.05f);
+        reproducirSonidoComun("coleccionable", 0.35f);
+    }
+
+    public void webConectada()
+    {
+        reproducirSonidoComun("spidermna_web", 0.35f);
+    }
+
+    private void reproducirSonidoComun(string nombre, float volumen)
+    {
+        reproducirRecurso("Sounds/Comun/" + nombre, volumen);
+    }
+
+    // La campana suena en cada golpe. El sonido de vida perdida entra antes de
+    // que termine la campana, superponiendose al final de esta.
+    public void campanaGolpeada(bool primerToque)
+    {
+        AudioClip campana = Resources.Load<AudioClip>("Sounds/FinalBossScene/campana");
+        reproducirClip(campana, 0.5f);
+
+        if (primerToque)
+        {
+            reproducirRecurso("Sounds/FinalBossScene/venom_inicio", 0.5f);
+        }
+
+        float retraso = campana != null ? campana.length * 0.6f : 0.2f;
+        StartCoroutine(ReproducirTras(retraso, "Sounds/FinalBossScene/venom_lostlife", 0.45f));
+    }
+
+    private IEnumerator ReproducirTras(float espera, string ruta, float volumen)
+    {
+        yield return new WaitForSeconds(espera);
+        reproducirRecurso(ruta, volumen);
+    }
+
+    private void reproducirRecurso(string ruta, float volumen)
+    {
+        AudioClip clip = Resources.Load<AudioClip>(ruta);
+        if (clip == null)
+        {
+            Debug.LogWarning("[GameController] No se encontró " + ruta);
+            return;
+        }
+
+        reproducirClip(clip, volumen);
+    }
+
+    private void reproducirClip(AudioClip clip, float volumen)
+    {
+        if (clip == null)
+        {
+            return;
+        }
+
+        if (controlAudio == null)
+        {
+            controlAudio = GetComponent<AudioSource>();
+        }
+
+        if (controlAudio == null)
+        {
+            controlAudio = gameObject.AddComponent<AudioSource>();
+        }
+
+        controlAudio.PlayOneShot(clip, volumen);
     }
 
     public void ejecutarAudio(int indice, float volumen)

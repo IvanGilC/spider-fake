@@ -196,6 +196,11 @@ public class Player : MonoBehaviour
                 else if (nodo != null && Input.GetKeyDown("c"))
                 {
                     mState = States.Swing;
+
+                    if (gameController != null)
+                    {
+                        gameController.webConectada();
+                    }
                 }
                 else if ((vel.y == 0.0f && vel.x == 0.0f) || (coche && vel.x == 0.0f))
                 {
