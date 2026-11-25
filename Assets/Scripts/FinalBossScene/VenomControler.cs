@@ -6,54 +6,33 @@ public class VenomControler : MonoBehaviour
 {
     private const int VIDAS_MAX = 6;
 
-    // �ndices de ataques para ConfiguracionVida. Los arrays empiezan en 0:
-    // 0 = Inundacion
-    // 1 = Cascada 1
-    // 2 = Cascada 2
-    // 3 = Cascada 3
-    // 4 = Puno 1
-    // 5 = Puno 2
-    // 6 = Puno 3
-    // 7 = Puno 4
-    // 8 = Puno 5
-    // 9 = Puno 6
-    // 10 = Puno 7
-    // 11 = Puno 8
-    // 12 = Bola 1
-    // 13 = Bola 2
-    // 14 = Bola 3
-    // 15 = Bola 4
-    // 16 = Bola 5
-    // 17 = Pincho 1
-    // 18 = Pincho 2
-
-    // Posicion de cada grupo dentro de la lista de ataques.
+    // Posiciones de cada grupo en la lista de ataques.
     private const int IDX_INUNDACION = 0;
     private const int IDX_CASCADAS = 1;
     private const int IDX_PUNOS = 4;
     private const int IDX_BOLAS = 12;
     private const int IDX_PINCHOS = 17;
 
-    // Posiciones de los ataques segun el diseno del nivel.
+    // Posiciones de los ataques seg�n el dise�o del nivel.
     private static readonly float[] cascadasX = { -1f, 10f, 21f };
-    private static readonly float[] punosX = { -3.31f, 0.44f, 4.19f, 7.94f, 11.75f, 15.5f, 19.25f, 23f };
+    private static readonly float[] punosX =
+        { -3.31f, 0.44f, 4.19f, 7.94f, 11.75f, 15.5f, 19.25f, 23f };
     private static readonly float[] bolasY = { 12f, 9f, 6f, 3f, 0f };
 
-    // Estado compartido con otros scripts (Player, etc.).
+    // Estado compartido con otros scripts.
     private static int lifes = VIDAS_MAX;
     private static bool startFight = false;
-    private static bool startTareas = false;
     public static bool immortality = false;
 
     private static bool mv_venom = false;
     private static bool mv_venom_defeat = false;
     private static bool victoriaLista = false;
 
-    // Intro: Venom sube a su posicion antes de que empiecen los ataques.
+    // Intro: Venom sube a su posici�n antes de que empiecen los ataques.
     private static bool introEnMarcha = false;
     private static bool bloqueoJugador = false;
 
-    // El Player lo consulta para no moverse mientras dura la intro.
+    // El Player consulta esto para no moverse durante la intro.
     public bool JugadorBloqueado
     {
         get { return referenciasOk && bloqueoJugador; }
@@ -62,15 +41,15 @@ public class VenomControler : MonoBehaviour
     [HideInInspector] public Animator animator;
     public GameObject fundido;
 
-    // Spiderman y campana
+    // Spiderman y campana.
     public GameObject player;
     public GameObject campana;
 
-    // Venom
+    // Venom.
     public GameObject venom;
     public GameObject venom_defeat;
 
-    // Ataques
+    // Objetos de los ataques.
     public GameObject inundacion;
     public GameObject[] cascadas = new GameObject[3];
     public GameObject[] punos = new GameObject[8];
@@ -91,26 +70,69 @@ public class VenomControler : MonoBehaviour
     [System.Serializable]
     public class ConfiguracionVida
     {
-        [Range(1, VIDAS_MAX)] public int vidasRestantes = 5;
+        [Range(1, VIDAS_MAX)]
+        public int vidasRestantes = 5;
 
-        [Tooltip("Indices: 0 inundacion, 1-3 cascadas, 4-11 punos, 12-16 bolas, 17-18 pinchos")]
+        [Tooltip("�ndices: 0 inundaci�n, 1-3 cascadas, 4-11 pu�os, 12-16 bolas, 17-18 pinchos")]
         public int[] ataques = { 0, 1 };
 
-        [Min(0.01f)] public float intervaloEntreInicios = 1f;
+        [Min(0f)]
+        public float intervaloEntreInicios = 1f;
     }
 
-    [Header("Ataques por vidas restantes (se configura en el Inspector)")]
+    [Header("Ataques permitidos por vidas restantes")]
     [SerializeField]
     private ConfiguracionVida[] configuracionPorVida =
     {
-        new ConfiguracionVida { vidasRestantes = 5, ataques = new[] { 0, 1 }, intervaloEntreInicios = 1f },
-        new ConfiguracionVida { vidasRestantes = 4, ataques = new[] { 2, 3 }, intervaloEntreInicios = 0.9f },
-        new ConfiguracionVida { vidasRestantes = 3, ataques = new[] { 4, 7, 11 }, intervaloEntreInicios = 0.8f },
-        new ConfiguracionVida { vidasRestantes = 2, ataques = new[] { 3, 12, 15, 17 }, intervaloEntreInicios = 0.7f },
-        new ConfiguracionVida { vidasRestantes = 1, ataques = new[] { 5, 8, 13, 16, 18 }, intervaloEntreInicios = 0.6f }
+        new ConfiguracionVida
+        {
+            vidasRestantes = 5,
+            ataques = new[] { 4, 5, 6, 7, 8, 9, 10, 11},
+            intervaloEntreInicios = 1f
+        },
+        new ConfiguracionVida
+        {
+            vidasRestantes = 4,
+            ataques = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11},
+            intervaloEntreInicios = 0.9f
+        },
+        new ConfiguracionVida
+        {
+            vidasRestantes = 3,
+            ataques = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 17, 18 },
+            intervaloEntreInicios = 0.8f
+        },
+        new ConfiguracionVida
+        {
+            vidasRestantes = 2,
+            ataques = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 },
+            intervaloEntreInicios = 0.7f
+        },
+        new ConfiguracionVida
+        {
+            vidasRestantes = 1,
+            ataques = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 },
+            intervaloEntreInicios = 0.6f
+        }
     };
 
-    [Min(0.01f)][SerializeField] private float duracionAtaque = 3f;
+    [Header("Duración de cada ataque antes de retroceder")]
+    [Tooltip("Índices: 0 inundación; 1-3 cascadas; 4-11 puños; 12-16 bolas; 17-18 pinchos")]
+    [SerializeField]
+    private float[] duracionesPorAtaque =
+    {
+        2.5f,                       // 0 inundación
+        4f, 4f, 4f,                 // 1-3 cascadas
+        0.75f, 0.75f, 0.75f, 0.75f, // 4-7 puños
+        0.75f, 0.75f, 0.75f, 0.75f, // 8-11 puños
+        3f, 3f, 3f, 3f, 3f,         // 12-16 bolas
+        2.5f, 2.5f                  // 17-18 pinchos
+    };
+
+    [Header("Concurrencia")]
+    [Tooltip("Máximo de ataques activos a la vez. Cuenta desde que se inician hasta que vuelven a su posición inicial.")]
+    [Min(1)]
+    [SerializeField] private int maxAtaquesSimultaneos = 1;
 
     [Header("Final")]
     [SerializeField] private float esperaVictoria = 5f;
@@ -133,15 +155,17 @@ public class VenomControler : MonoBehaviour
 
     private Ataque[] ataques;
     private bool[] atacando;
-    private Coroutine cicloOleada;
     private bool[] volviendo;
     private float[] tiempoRestanteAtaque;
 
+    // Timeout global entre inicios de ataque. Mientras no expire, ninguna
+    // zona puede iniciar un ataque, ni siquiera de otro indice.
+    private float proximoInicioPermitidoEn;
+
     private Vector3 posInicialPlayer;
-    private int indicePatron = 0;
-    private bool derrotaIniciada = false;
-    private bool victoriaEnMarcha = false;
-    private bool referenciasOk = false;
+    private bool derrotaIniciada;
+    private bool victoriaEnMarcha;
+    private bool referenciasOk;
 
     private ConfiguracionVida ConfiguracionActual
     {
@@ -163,7 +187,6 @@ public class VenomControler : MonoBehaviour
     private void Awake()
     {
         ResetProgress();
-        indicePatron = 0;
         derrotaIniciada = false;
         victoriaEnMarcha = false;
     }
@@ -172,7 +195,6 @@ public class VenomControler : MonoBehaviour
     {
         lifes = VIDAS_MAX;
         startFight = false;
-        startTareas = false;
         mv_venom = false;
         mv_venom_defeat = false;
         immortality = false;
@@ -186,21 +208,22 @@ public class VenomControler : MonoBehaviour
     private GameObject ResolverReferencia(GameObject referencia, string nombre, string campo)
     {
         if (referencia != null)
-        {
             return referencia;
-        }
 
         GameObject encontrado = GameObject.Find(nombre);
+
         if (encontrado != null)
         {
-            Debug.LogWarning("[VenomControler] La referencia '" + campo +
-                "' no estaba asignada en el Inspector. Se encontro '" + nombre + "' por nombre.");
+            Debug.LogWarning(
+                "[VenomControler] La referencia '" + campo +
+                "' no estaba asignada. Se encontr� '" + nombre + "'.");
         }
 
         return encontrado;
     }
 
-    private GameObject[] ResolverGrupo(GameObject[] grupo, string nombreBase, string campo, int cantidad)
+    private GameObject[] ResolverGrupo(
+        GameObject[] grupo, string nombreBase, string campo, int cantidad)
     {
         System.Array.Resize(ref grupo, cantidad);
 
@@ -229,12 +252,13 @@ public class VenomControler : MonoBehaviour
         ComprobarGrupo(faltantes, pinchos, "pinchos");
 
         if (faltantes.Count == 0)
-        {
             return true;
-        }
 
-        Debug.LogError("[VenomControler] Faltan referencias esenciales: " +
-            string.Join(", ", faltantes) + ". El combate queda desactivado.");
+        Debug.LogError(
+            "[VenomControler] Faltan referencias esenciales: " +
+            string.Join(", ", faltantes) +
+            ". El combate queda desactivado.");
+
         return false;
     }
 
@@ -244,22 +268,21 @@ public class VenomControler : MonoBehaviour
         string nombre)
     {
         if (referencia == null)
-        {
             faltantes.Add(nombre);
-        }
     }
 
-    private static void ComprobarGrupo(List<string> faltantes, GameObject[] grupo, string nombre)
+    private static void ComprobarGrupo(
+        List<string> faltantes,
+        GameObject[] grupo,
+        string nombre)
     {
         for (int i = 0; i < grupo.Length; i++)
-        {
             ComprobarReferencia(faltantes, grupo[i], nombre + "[" + i + "]");
-        }
     }
 
-    // ---------- Inicializacion ----------
+    // ---------- Inicializaci�n ----------
 
-    void Start()
+    private void Start()
     {
         fundido = ResolverReferencia(fundido, "Panel", "fundido");
         animator = fundido != null ? fundido.GetComponent<Animator>() : null;
@@ -267,20 +290,25 @@ public class VenomControler : MonoBehaviour
         player = ResolverReferencia(player, "player 1", "player");
         campana = ResolverReferencia(campana, "Campana_final", "campana");
         venom = ResolverReferencia(venom, "Venom_final", "venom");
-        venom_defeat = ResolverReferencia(venom_defeat, "Venom_defeat_final", "venom_defeat");
+        venom_defeat = ResolverReferencia(
+            venom_defeat, "Venom_defeat_final", "venom_defeat");
 
-        inundacion = ResolverReferencia(inundacion, "Ataque_inundacion_final", "inundacion");
-        cascadas = ResolverGrupo(cascadas, "Ataque_cascada_final", "cascadas", cascadasX.Length);
-        punos = ResolverGrupo(punos, "Ataque_puno_final", "punos", punosX.Length);
-        bolas = ResolverGrupo(bolas, "Ataque_bola_final", "bolas", bolasY.Length);
-        pinchos = ResolverGrupo(pinchos, "Ataque_pinchos_final", "pinchos", 2);
+        inundacion = ResolverReferencia(
+            inundacion, "Ataque_inundacion_final", "inundacion");
+        cascadas = ResolverGrupo(
+            cascadas, "Ataque_cascada_final", "cascadas", cascadasX.Length);
+        punos = ResolverGrupo(
+            punos, "Ataque_puno_final", "punos", punosX.Length);
+        bolas = ResolverGrupo(
+            bolas, "Ataque_bola_final", "bolas", bolasY.Length);
+        pinchos = ResolverGrupo(
+            pinchos, "Ataque_pinchos_final", "pinchos", 2);
 
         if (campana == null)
-        {
-            Debug.LogWarning("[VenomControler] No se encontro 'Campana_final'; se omite su reposicionamiento.");
-        }
+            Debug.LogWarning("[VenomControler] No se encontr� 'Campana_final'.");
 
         referenciasOk = ValidarReferencias();
+
         if (!referenciasOk)
         {
             enabled = false;
@@ -288,11 +316,10 @@ public class VenomControler : MonoBehaviour
         }
 
         posInicialPlayer = player.transform.position;
+
         Player jugador = player.GetComponent<Player>();
         if (jugador != null)
-        {
             jugador.EstablecerRespawn(posInicialPlayer);
-        }
 
         ConstruirAtaques();
     }
@@ -301,30 +328,50 @@ public class VenomControler : MonoBehaviour
     {
         List<Ataque> lista = new List<Ataque>();
 
-        lista.Add(new Ataque(inundacion, new Vector2(9.5f, -5.9f), new Vector2(9.5f, -2f), velocidadAtaques));
+        lista.Add(new Ataque(
+            inundacion,
+            new Vector2(9.5f, -5.9f),
+            new Vector2(9.5f, -2f),
+            velocidadAtaques));
 
         for (int i = 0; i < cascadasX.Length; i++)
         {
-            lista.Add(new Ataque(cascadas[i], new Vector2(cascadasX[i], 35f),
-                new Vector2(cascadasX[i], 7.5f), velocidadAtaques));
+            lista.Add(new Ataque(
+                cascadas[i],
+                new Vector2(cascadasX[i], 35f),
+                new Vector2(cascadasX[i], 7.5f),
+                velocidadAtaques));
         }
 
         for (int i = 0; i < punosX.Length; i++)
         {
-            lista.Add(new Ataque(punos[i], new Vector2(punosX[i], -15f),
-                new Vector2(punosX[i], -1f), velocidadAtaques));
+            lista.Add(new Ataque(
+                punos[i],
+                new Vector2(punosX[i], -15f),
+                new Vector2(punosX[i], -1f),
+                velocidadAtaques));
         }
 
         for (int i = 0; i < bolasY.Length; i++)
         {
-            lista.Add(new Ataque(bolas[i], new Vector2(41f, bolasY[i]),
-                new Vector2(-22f, bolasY[i]), velocidadAtaques));
+            lista.Add(new Ataque(
+                bolas[i],
+                new Vector2(41f, bolasY[i]),
+                new Vector2(-22f, bolasY[i]),
+                velocidadAtaques));
         }
 
-        lista.Add(new Ataque(pinchos[0], new Vector2(-17f, 5f),
-            new Vector2(-8.7f, 5f), velocidadAtaques));
-        lista.Add(new Ataque(pinchos[1], new Vector2(36f, 5f),
-            new Vector2(27.8f, 5f), velocidadAtaques));
+        lista.Add(new Ataque(
+            pinchos[0],
+            new Vector2(-17f, 5f),
+            new Vector2(-8.7f, 5f),
+            velocidadAtaques));
+
+        lista.Add(new Ataque(
+            pinchos[1],
+            new Vector2(36f, 5f),
+            new Vector2(27.8f, 5f),
+            velocidadAtaques));
 
         ataques = lista.ToArray();
         atacando = new bool[ataques.Length];
@@ -334,12 +381,10 @@ public class VenomControler : MonoBehaviour
 
     // ---------- Bucle principal ----------
 
-    void Update()
+    private void Update()
     {
         if (!referenciasOk || !startFight)
-        {
             return;
-        }
 
         if (mv_venom_defeat)
         {
@@ -355,28 +400,9 @@ public class VenomControler : MonoBehaviour
             {
                 introEnMarcha = false;
                 bloqueoJugador = false;
-
-                if (!derrotaIniciada && lifes > 0)
-                {
-                    startTareas = true;
-                }
             }
 
             return;
-        }
-
-        if (startTareas)
-        {
-            startTareas = false;
-
-            if (lifes <= 0)
-            {
-                IniciarDerrota();
-            }
-            else
-            {
-                ActivarOleada();
-            }
         }
 
         MoverAtaques();
@@ -385,12 +411,9 @@ public class VenomControler : MonoBehaviour
     public static void venomRestarVidas()
     {
         if (lifes <= 0)
-        {
             return;
-        }
 
         bool primerToque = lifes == VIDAS_MAX;
-
         lifes--;
         startFight = true;
 
@@ -400,103 +423,129 @@ public class VenomControler : MonoBehaviour
             introEnMarcha = true;
             bloqueoJugador = true;
         }
-        else
-        {
-            startTareas = true;
-        }
-
         if (lifes == 0)
         {
             mv_venom_defeat = true;
             immortality = true;
-            startTareas = true;
         }
     }
 
-    // ---------- Oleadas ----------
+    // ---------- Activaci�n por zonas ----------
 
-    private void ActivarOleada()
+    private int ObtenerAtaquesActivos()
     {
-        DetenerCiclo();
+        if (atacando == null)
+            return 0;
 
-        ConfiguracionVida config = ConfiguracionActual;
-        if (config == null || config.ataques == null || config.ataques.Length == 0)
+        int activos = 0;
+        for (int i = 0; i < atacando.Length; i++)
         {
-            Debug.LogWarning("[VenomControler] No hay ataques configurados para " + lifes + " vidas.");
+            if (atacando[i] || volviendo[i])
+                activos++;
+        }
+        return activos;
+    }
+
+    private float ObtenerDuracionAtaque(int indice)
+    {
+        if (duracionesPorAtaque == null ||
+            indice < 0 ||
+            indice >= duracionesPorAtaque.Length)
+        {
+            return 3f;
+        }
+
+        return Mathf.Max(0.01f, duracionesPorAtaque[indice]);
+    }
+    public float ObtenerTimeoutActivacion()
+    {
+        ConfiguracionVida config = ConfiguracionActual;
+
+        if (config == null)
+            return 0f;
+
+        return Mathf.Max(0f, config.intervaloEntreInicios);
+    }
+
+    // Lo llama ZonaActivacionAtaque mientras el jugador está dentro de la zona.
+    // El controlador aplica un timeout global: mientras no expire, no se inicia
+    // ningún ataque, aunque sea de otra zona y aunque el anterior siga en movimiento.
+    public void IntentarActivarAtaque(int indiceAtaque)
+    {
+        if (!referenciasOk ||
+            !startFight ||
+            introEnMarcha ||
+            derrotaIniciada ||
+            lifes <= 0)
+        {
             return;
         }
 
-        cicloOleada = StartCoroutine(CicloOleada());
-    }
-
-    private void DetenerCiclo()
-    {
-        if (cicloOleada != null)
-        {
-            StopCoroutine(cicloOleada);
-            cicloOleada = null;
-        }
-    }
-
-    IEnumerator CicloOleada()
-    {
         ConfiguracionVida config = ConfiguracionActual;
-        int posicion = 0;
 
-        while (!derrotaIniciada && startFight && lifes > 0 && config != null)
+        if (config == null || config.ataques == null)
+            return;
+
+        bool ataquePermitido = false;
+
+        for (int i = 0; i < config.ataques.Length; i++)
         {
-            bool hayAtaqueEnCurso = false;
-
-            for (int i = 0; i < atacando.Length; i++)
+            if (config.ataques[i] == indiceAtaque)
             {
-                hayAtaqueEnCurso |= atacando[i];
-            }
-
-            if (hayAtaqueEnCurso)
-            {
-                yield return null;
-                continue;
-            }
-
-            int indice = config.ataques[posicion % config.ataques.Length];
-
-            if (indice >= 0 && indice < ataques.Length &&
-                !atacando[indice] && !volviendo[indice])
-            {
-                atacando[indice] = true;
-                tiempoRestanteAtaque[indice] = duracionAtaque;
-                posicion++;
-
-                yield return new WaitForSeconds(
-                    Mathf.Max(0.01f, config.intervaloEntreInicios));
-            }
-            else
-            {
-                yield return null;
+                ataquePermitido = true;
+                break;
             }
         }
 
-        cicloOleada = null;
+        if (!ataquePermitido ||
+            indiceAtaque < 0 ||
+            indiceAtaque >= ataques.Length)
+        {
+            return;
+        }
+
+        // El timeout global limita los inicios, independientemente de cuántos
+        // ataques sigan en movimiento.
+        if (Time.time < proximoInicioPermitidoEn)
+            return;
+
+        // Límite configurable de ataques simultáneos. Cuenta también los que
+        // están regresando: hasta que no vuelven a inicio, no se liberan.
+        if (ObtenerAtaquesActivos() >= Mathf.Max(1, maxAtaquesSimultaneos))
+            return;
+
+        // No relanzar el mismo ataque mientras sale o regresa.
+        if (atacando[indiceAtaque] || volviendo[indiceAtaque])
+            return;
+
+        atacando[indiceAtaque] = true;
+        tiempoRestanteAtaque[indiceAtaque] = ObtenerDuracionAtaque(indiceAtaque);
+        proximoInicioPermitidoEn = Time.time + ObtenerTimeoutActivacion();
     }
 
     private void IniciarDerrota()
     {
         if (derrotaIniciada)
-        {
             return;
-        }
 
         derrotaIniciada = true;
         mv_venom = false;
-        startTareas = false;
-        DetenerCiclo();
-        TurnToOriginalPositions();
+        proximoInicioPermitidoEn = 0f;
+
+        for (int i = 0; i < atacando.Length; i++)
+        {
+            atacando[i] = false;
+            volviendo[i] = false;
+        }
+
         ReposicionarAtaquesEnInicio();
     }
 
     public bool PuedeHacerDano()
     {
-        return startFight && !immortality && venom != null &&
+        return startFight &&
+            !immortality &&
+            venom != null &&
             Vector2.Distance(venom.transform.position, posFinalVenom) <= 0.1f;
     }
 
@@ -510,9 +559,7 @@ public class VenomControler : MonoBehaviour
     public void ReiniciarPelea()
     {
         if (!referenciasOk || !PuedeHacerDano())
-        {
             return;
-        }
 
         ReiniciarPeleaPorMuerte();
     }
@@ -520,14 +567,10 @@ public class VenomControler : MonoBehaviour
     public void ReiniciarPeleaPorMuerte()
     {
         if (!referenciasOk)
-        {
             return;
-        }
 
         if (animator != null)
-        {
             animator.Play("fade_Out_In");
-        }
 
         RestartPositions();
     }
@@ -535,35 +578,33 @@ public class VenomControler : MonoBehaviour
     private void RestartPositions()
     {
         if (!referenciasOk)
-        {
             return;
-        }
 
         StopAllCoroutines();
-        cicloOleada = null;
         ResetProgress();
-        indicePatron = 0;
+
         derrotaIniciada = false;
         victoriaEnMarcha = false;
+        proximoInicioPermitidoEn = 0f;
 
-        TurnToOriginalPositions();
+        for (int i = 0; i < atacando.Length; i++)
+        {
+            atacando[i] = false;
+            volviendo[i] = false;
+        }
 
         player.transform.position = posInicialPlayer;
-        Player jugador = player.GetComponent<Player>();
 
+        Player jugador = player.GetComponent<Player>();
         if (jugador != null)
-        {
             jugador.ReiniciarEstado();
-        }
 
         PonerPosicion(venom.transform, posInicialVenom);
         PonerPosicion(venom_defeat.transform, posInicialVenomDefeat);
         ReposicionarAtaquesEnInicio();
 
         if (campana != null)
-        {
             PonerPosicion(campana.transform, posInicialCampana);
-        }
 
         CampanaControler.RestartPosition();
     }
@@ -582,21 +623,10 @@ public class VenomControler : MonoBehaviour
         t.position = new Vector3(nueva.x, nueva.y, actual.z);
     }
 
-    private void TurnToOriginalPositions()
-    {
-        for (int i = 0; i < atacando.Length; i++)
-        {
-            atacando[i] = false;
-            volviendo[i] = false;
-        }
-    }
-
     private void ReposicionarAtaquesEnInicio()
     {
         for (int i = 0; i < ataques.Length; i++)
-        {
             PonerPosicion(ataques[i].objeto.transform, ataques[i].inicio);
-        }
     }
 
     private void MoverAtaques()
@@ -607,13 +637,16 @@ public class VenomControler : MonoBehaviour
 
             if (atacando[i])
             {
-                MoverHacia(ataque.objeto.transform, ataque.fin,
+                MoverHacia(
+                    ataque.objeto.transform,
+                    ataque.fin,
                     ataque.velocidad * Time.deltaTime);
 
                 tiempoRestanteAtaque[i] -= Time.deltaTime;
 
-                if (tiempoRestanteAtaque[i] <= 0f ||
-                    Vector2.Distance(ataque.objeto.transform.position, ataque.fin) <= 0.02f)
+                // La duración configurada manda: el ataque no retrocede hasta que
+                // se agota, aunque ya haya llegado a su posición final.
+                if (tiempoRestanteAtaque[i] <= 0f)
                 {
                     atacando[i] = false;
                     volviendo[i] = true;
@@ -621,17 +654,19 @@ public class VenomControler : MonoBehaviour
             }
             else if (volviendo[i])
             {
-                MoverHacia(ataque.objeto.transform, ataque.inicio,
+                MoverHacia(
+                    ataque.objeto.transform,
+                    ataque.inicio,
                     ataque.velocidad * Time.deltaTime);
 
                 if (Vector2.Distance(ataque.objeto.transform.position, ataque.inicio) <= 0.02f)
-                {
                     volviendo[i] = false;
-                }
             }
             else
             {
-                MoverHacia(ataque.objeto.transform, ataque.inicio,
+                MoverHacia(
+                    ataque.objeto.transform,
+                    ataque.inicio,
                     ataque.velocidad * Time.deltaTime);
             }
         }
@@ -645,7 +680,9 @@ public class VenomControler : MonoBehaviour
 
     private void DefeatVenom()
     {
-        MoverHacia(venom_defeat.transform, posFinalVenomDefeat,
+        MoverHacia(
+            venom_defeat.transform,
+            posFinalVenomDefeat,
             velocidadVenom * Time.deltaTime);
 
         if (!victoriaEnMarcha &&
@@ -656,7 +693,7 @@ public class VenomControler : MonoBehaviour
         }
     }
 
-    IEnumerator EsperarVictoria()
+    private IEnumerator EsperarVictoria()
     {
         yield return new WaitForSeconds(esperaVictoria);
 
