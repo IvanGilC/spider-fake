@@ -5,6 +5,7 @@ public class Botones : MonoBehaviour
 {
     public const string MenuSceneName = "MenuScene";
     public const string ControlsSceneName = "ControlsScene";
+    public const string TutorialSceneName = "TutorialScene";
     public const string CitySceneName = "CityScene";
     public const string FinalBossSceneName = "FinalBossScene";
     public const string FinalSceneName = "FinalScene";
@@ -18,6 +19,11 @@ public class Botones : MonoBehaviour
     public void Controles()
     {
         CargarEscena(ControlsSceneName);
+    }
+
+    public void Tutorial()
+    {
+        CargarEscena(TutorialSceneName);
     }
 
     public void Volver()
