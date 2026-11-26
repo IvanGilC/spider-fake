@@ -14,16 +14,32 @@ public class Player : MonoBehaviour
     [Header("Debug")]
     [SerializeField] private bool inmortal = false;   //Marcala en el Inspector para que el jugador no muera
 
+    [Header("Respawn")]
+    [Tooltip("Segundos de invulnerabilidad después de morir. 0 = sin invulnerabilidad.")]
+    [Min(0f)] [SerializeField] private float segundosInmortalidadTrasMuerte = 2f;
+
     public bool Inmortal
     {
         get { return inmortal; }
         set { inmortal = value; }
     }
 
+    public float SegundosInmortalidadTrasMuerte
+    {
+        get { return segundosInmortalidadTrasMuerte; }
+        set { segundosInmortalidadTrasMuerte = Mathf.Max(0f, value); }
+    }
+
+    //Incluye tanto el debug permanente como la invulnerabilidad temporal tras morir.
+    public bool EnInmortalidad
+    {
+        get { return inmortal || Time.time < finInmortalidad; }
+    }
+
     Rigidbody2D rb;
     GameController gameController;
     VenomControler venomControler;
-    float nextDeathTime;
+    float finInmortalidad;
 
     //Capas (se calculan una sola vez)
     int mascaraEscalable, mascaraCoche, mascaraMuerte, capaMuerte;
@@ -545,7 +561,7 @@ public class Player : MonoBehaviour
             return;
         }
 
-        if (venomControler != null && VenomControler.immortality)
+        if (EnInmortalidad || (venomControler != null && VenomControler.immortality))
         {
             return;
         }
@@ -661,17 +677,13 @@ public class Player : MonoBehaviour
 
     private void muerteJugador()
     {
-        if (inmortal)
+        //Durante la invulnerabilidad (o el final de la pelea) no se cuenta otra muerte.
+        if (EnInmortalidad || (venomControler != null && VenomControler.immortality))
         {
             return;
         }
 
-        if (Time.time < nextDeathTime)
-        {
-            return;
-        }
-
-        nextDeathTime = Time.time + 0.5f;
+        finInmortalidad = Time.time + Mathf.Max(0f, segundosInmortalidadTrasMuerte);
 
         ready = false;
         wait = false;
@@ -686,7 +698,8 @@ public class Player : MonoBehaviour
 
         if (venomControler != null)
         {
-            venomControler.ReiniciarPeleaPorMuerte();
+            //No reiniciamos la pelea: se conservan vidas, fase y ataques en curso.
+            venomControler.ReaccionarMuerteJugador();
         }
 
         if (gameController != null)

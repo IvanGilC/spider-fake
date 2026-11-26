@@ -264,8 +264,19 @@ public class GameController : MonoBehaviour
 
     // La campana suena en cada golpe. El sonido de vida perdida entra antes de
     // que termine la campana, superponiendose al final de esta.
-    public void campanaGolpeada(bool primerToque)
+    public void campanaGolpeada(bool primerToque, bool ultimoToque = false)
     {
+        //La música de entrada se sustituye por la de la pelea en el primer golpe.
+        if (volumenes == null)
+        {
+            volumenes = FindFirstObjectByType<ControladorVolumenes>();
+        }
+
+        if (volumenes != null)
+        {
+            volumenes.ActivarMusicaPelea();
+        }
+
         AudioClip campana = Resources.Load<AudioClip>("Sounds/FinalBossScene/campana");
         reproducirClip(campana, volumenes != null ? volumenes.volumenCampana : 0.5f);
 
@@ -279,6 +290,17 @@ public class GameController : MonoBehaviour
             retraso,
             "Sounds/FinalBossScene/venom_lostlife",
             volumenes != null ? volumenes.volumenVenomLostLife : 0.45f));
+
+        //En el ultimo golpe, death_sound entra justo cuando termina la campana,
+        //mientras Venom hace su animacion de muerte.
+        if (ultimoToque)
+        {
+            float finCampana = campana != null ? campana.length : 0.2f;
+            StartCoroutine(ReproducirTras(
+                finCampana,
+                "Sounds/FinalBossScene/death_sound",
+                volumenes != null ? volumenes.volumenDeathSound : 0.5f));
+        }
     }
 
     private IEnumerator ReproducirTras(float espera, string ruta, float volumen)

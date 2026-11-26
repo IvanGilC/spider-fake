@@ -52,11 +52,12 @@ public class CampanaControler : MonoBehaviour
         }
 
         bool primerToque = posicion == 0;
+        bool ultimoToque = posicion == VenomControler.VIDAS_MAX - 1;
 
         GameController controlador = FindFirstObjectByType<GameController>();
         if (controlador != null)
         {
-            controlador.campanaGolpeada(primerToque);
+            controlador.campanaGolpeada(primerToque, ultimoToque);
         }
 
         VenomControler.venomRestarVidas();

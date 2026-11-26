@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Objeto por escena que centraliza TODOS los volúmenes: música/ambiente,
 // efectos del GameController y audio del jugador.
@@ -12,6 +13,11 @@ public class ControladorVolumenes : MonoBehaviour
     [Range(0f, 1f)] [SerializeField] private float volumenMusicaPrincipal = 1f;
     [Range(0f, 1f)] [SerializeField] private float volumenMusicaSecundaria = 1f;
     [Range(0f, 1f)] [SerializeField] private float volumenAmbiente = 1f;
+
+    [Header("FinalBossScene: música antes de tocar la campana")]
+    [Tooltip("Si está vacío se carga Sounds/FinalBossScene/sewer_drain desde Resources.")]
+    [SerializeField] private AudioClip musicaAntesCampana;
+    [Range(0f, 1f)] [SerializeField] private float volumenMusicaAntesCampana = 0.2f;
 
     [Header("Maestro de efectos (AudioSource del GameController)")]
     [SerializeField] private AudioSource efectosMaestro;
@@ -30,10 +36,27 @@ public class ControladorVolumenes : MonoBehaviour
     [Range(0f, 1f)] public float volumenCampana = 0.5f;
     [Range(0f, 1f)] public float volumenVenomInicio = 0.5f;
     [Range(0f, 1f)] public float volumenVenomLostLife = 0.45f;
+    [Range(0f, 1f)] public float volumenDeathSound = 0.5f;
+
+    private AudioClip musicaBossOriginal;
+    private bool musicaBossActiva;
+
+    private void Awake()
+    {
+        //En la escena del jefe se impide que arranque la música de pelea sola,
+        //incluso si el AudioSource sigue con Play On Awake activo en la escena.
+        if (SceneManager.GetActiveScene().name == Botones.FinalBossSceneName &&
+            musicaPrincipal != null)
+        {
+            musicaPrincipal.playOnAwake = false;
+            musicaPrincipal.Stop();
+        }
+    }
 
     private void Start()
     {
         AplicarVolumenes();
+        IniciarMusicaEscena();
     }
 
     private void OnValidate()
@@ -47,6 +70,63 @@ public class ControladorVolumenes : MonoBehaviour
         Asignar(musicaSecundaria, volumenMusicaSecundaria);
         Asignar(ambiente, volumenAmbiente);
         Asignar(efectosMaestro, volumenEfectosMaestro);
+    }
+
+    //En FinalBossScene suena solo sewer_drain hasta que se toca la campana.
+    private void IniciarMusicaEscena()
+    {
+        if (musicaPrincipal == null ||
+            SceneManager.GetActiveScene().name != Botones.FinalBossSceneName)
+        {
+            return;
+        }
+
+        musicaBossOriginal = musicaPrincipal.clip;
+        AudioClip intro = musicaAntesCampana != null
+            ? musicaAntesCampana
+            : Resources.Load<AudioClip>("Sounds/FinalBossScene/sewer_drain");
+
+        if (intro == null)
+        {
+            Debug.LogWarning("[ControladorVolumenes] No se encontró sewer_drain.");
+            ActivarMusicaPelea();
+            return;
+        }
+
+        musicaPrincipal.Stop();
+        musicaPrincipal.clip = intro;
+        musicaPrincipal.loop = true;
+        musicaPrincipal.volume = Mathf.Clamp01(volumenMusicaAntesCampana);
+        musicaPrincipal.Play();
+        musicaBossActiva = false;
+    }
+
+    //Lo llama el GameController al golpear la campana: termina sewer_drain
+    //y empieza la música de la pelea. Es idempotente.
+    public void ActivarMusicaPelea()
+    {
+        if (musicaPrincipal == null || musicaBossActiva ||
+            SceneManager.GetActiveScene().name != Botones.FinalBossSceneName)
+        {
+            return;
+        }
+
+        AudioClip boss = musicaBossOriginal != null
+            ? musicaBossOriginal
+            : Resources.Load<AudioClip>("Sounds/FinalBossScene/Final Boss");
+
+        if (boss == null)
+        {
+            Debug.LogWarning("[ControladorVolumenes] No se encontró la música del jefe.");
+            return;
+        }
+
+        musicaPrincipal.Stop();
+        musicaPrincipal.clip = boss;
+        musicaPrincipal.loop = true;
+        musicaPrincipal.volume = Mathf.Clamp01(volumenMusicaPrincipal);
+        musicaPrincipal.Play();
+        musicaBossActiva = true;
     }
 
     private static void Asignar(AudioSource fuente, float volumen)

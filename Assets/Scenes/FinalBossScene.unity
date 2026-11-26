@@ -1055,9 +1055,11 @@ MonoBehaviour:
   musicaPrincipal: {fileID: 1232588049}
   musicaSecundaria: {fileID: 0}
   ambiente: {fileID: 0}
-  volumenMusicaPrincipal: 1
+  volumenMusicaPrincipal: 0.2
   volumenMusicaSecundaria: 1
   volumenAmbiente: 1
+  musicaAntesCampana: {fileID: 0}
+  volumenMusicaAntesCampana: 0.2
   efectosMaestro: {fileID: 1990000005}
   volumenEfectosMaestro: 1
   volumenColeccionable: 0.35
@@ -1066,9 +1068,10 @@ MonoBehaviour:
   volumenCheckpoint: 0.05
   volumenBocina: 0.03
   volumenCorrer: 0.3
-  volumenCampana: 0.5
+  volumenCampana: 1
   volumenVenomInicio: 0.5
   volumenVenomLostLife: 0.45
+  volumenDeathSound: 0.5
 --- !u!4 &185372050
 Transform:
   m_ObjectHideFlags: 0
@@ -2769,7 +2772,7 @@ MonoBehaviour:
   - 3
   - 2.5
   - 2.5
-  maxAtaquesSimultaneos: 1
+  maxAtaquesSimultaneos: 4
   esperaVictoria: 5
 --- !u!4 &707248967
 Transform:
@@ -4521,8 +4524,8 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 95c4d850e9ee90a498ee6034dcd86154, type: 3}
-  m_PlayOnAwake: 1
-  m_Volume: 1
+  m_PlayOnAwake: 0
+  m_Volume: 0.2
   m_Pitch: 1
   Loop: 1
   Mute: 0

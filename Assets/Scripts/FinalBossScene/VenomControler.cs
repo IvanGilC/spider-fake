@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class VenomControler : MonoBehaviour
 {
-    private const int VIDAS_MAX = 6;
+    public const int VIDAS_MAX = 6;
 
     // Posiciones de cada grupo en la lista de ataques.
     private const int IDX_INUNDACION = 0;
@@ -556,15 +556,27 @@ public class VenomControler : MonoBehaviour
 
     // ---------- Reinicio ----------
 
+    //Al morir el jugador solo se acompaña el respawn con el fundido.
+    //Se mantienen las vidas de Venom, la fase actual y los ataques en curso.
+    public void ReaccionarMuerteJugador()
+    {
+        if (!referenciasOk)
+            return;
+
+        if (animator != null)
+            animator.Play("fade_Out_In");
+    }
+
+    //Reinicio completo manual (por ejemplo, al tocar el cuerpo de Venom).
     public void ReiniciarPelea()
     {
         if (!referenciasOk || !PuedeHacerDano())
             return;
 
-        ReiniciarPeleaPorMuerte();
+        ReiniciarPeleaCompleta();
     }
 
-    public void ReiniciarPeleaPorMuerte()
+    public void ReiniciarPeleaCompleta()
     {
         if (!referenciasOk)
             return;
