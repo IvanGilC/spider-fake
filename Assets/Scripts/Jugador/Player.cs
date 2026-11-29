@@ -39,6 +39,7 @@ public class Player : MonoBehaviour
     Rigidbody2D rb;
     GameController gameController;
     VenomControler venomControler;
+    BrazosScript brazos;
     float finInmortalidad;
 
     //Capas (se calculan una sola vez)
@@ -58,6 +59,7 @@ public class Player : MonoBehaviour
     SpriteRenderer spriteRenderer;
     Rigidbody2D nodoRb;
     Vector2 nodoAnclajeLocal = Vector2.zero;
+    float distanciaNodoActual = float.MaxValue;
 
     //Variables para mirada
     bool ready, wait;
@@ -101,6 +103,7 @@ public class Player : MonoBehaviour
         gameController = FindFirstObjectByType<GameController>();
         venomControler = FindFirstObjectByType<VenomControler>();
         volumenes = FindFirstObjectByType<ControladorVolumenes>();
+        brazos = GetComponentInChildren<BrazosScript>();
         mState = States.Idle;
         rb = GetComponent<Rigidbody2D>();
         boxColl = GetComponentInChildren<BoxCollider2D>();
@@ -111,6 +114,7 @@ public class Player : MonoBehaviour
         lineRend = GetComponent<LineRenderer>();
         springJoint = GetComponent<SpringJoint2D>();
 
+        lineRend.positionCount = 2;
         lineRend.enabled = false;
         springJoint.enabled = false;
         nodo = null;
@@ -167,6 +171,9 @@ public class Player : MonoBehaviour
                 {
                     mState = States.Climb;
                 }
+                else if (IntentarEnganchar())
+                {
+                }
                 else if (vel.y != 0.0f && !coche)
                 {
                     mState = States.Jump;
@@ -186,6 +193,9 @@ public class Player : MonoBehaviour
                 if (escalable && Input.GetKeyDown("x"))
                 {
                     mState = States.Climb;
+                }
+                else if (IntentarEnganchar())
+                {
                 }
                 else if (vel.y != 0.0f && !escalable && !coche)
                 {
@@ -211,14 +221,8 @@ public class Player : MonoBehaviour
                 {
                     mState = States.Climb;
                 }
-                else if (nodo != null && Input.GetKeyDown("c"))
+                else if (IntentarEnganchar())
                 {
-                    mState = States.Swing;
-
-                    if (gameController != null)
-                    {
-                        gameController.webConectada();
-                    }
                 }
                 else if ((vel.y == 0.0f && vel.x == 0.0f) || (coche && vel.x == 0.0f))
                 {
@@ -469,6 +473,22 @@ public class Player : MonoBehaviour
         transform.localScale = escala;
     }
 
+    // Se puede enganchar desde cualquier estado, no solo mientras se salta.
+    private bool IntentarEnganchar()
+    {
+        if (nodo == null || mState == States.Swing || !Input.GetKeyDown("c"))
+            return false;
+
+        mState = States.Swing;
+
+        if (gameController != null)
+        {
+            gameController.webConectada();
+        }
+
+        return true;
+    }
+
     private void DesactivarBalanceo()
     {
         lineRend.enabled = false;
@@ -624,6 +644,22 @@ public class Player : MonoBehaviour
             return;
         }
 
+        guardarNodo(nodoNuevo, Vector2.Distance(transform.position, nodoNuevo.transform.position));
+    }
+
+    public void guardarNodo(GameObject nodoNuevo, float distancia)
+    {
+        if (nodoNuevo == null)
+        {
+            return;
+        }
+
+        //Con varios ganchos dentro de la trigger, se conserva el mas cercano.
+        if (nodo != null && distancia >= distanciaNodoActual)
+            return;
+
+        distanciaNodoActual = distancia;
+
         //Si habia otro nodo resaltado, se le quita el color para que no se quede gris.
         if (spriteRenderer != null && spriteRenderer.gameObject != nodoNuevo)
         {
@@ -655,7 +691,13 @@ public class Player : MonoBehaviour
         spriteRenderer = null;
         nodoRb = null;
         nodoAnclajeLocal = Vector2.zero;
+        distanciaNodoActual = float.MaxValue;
         nodo = null;
+    }
+
+    public bool EsNodoActual(GameObject candidato)
+    {
+        return candidato != null && nodo == candidato;
     }
 
     public void ReiniciarEstado()
@@ -673,6 +715,11 @@ public class Player : MonoBehaviour
         DesactivarBalanceo();
         springJoint.connectedAnchor = Vector2.zero;
         quitarNodo();
+
+        if (brazos != null)
+        {
+            brazos.ReiniciarConteoNodos();
+        }
     }
 
     private void muerteJugador()

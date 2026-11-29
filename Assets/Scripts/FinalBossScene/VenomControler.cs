@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Cinemachine;
 
 public class VenomControler : MonoBehaviour
 {
@@ -56,12 +57,17 @@ public class VenomControler : MonoBehaviour
     public GameObject[] bolas = new GameObject[5];
     public GameObject[] pinchos = new GameObject[2];
 
+    // Camara de la escena: se limita el seguimiento para que Venom no salga
+    // del encuadre cuando el jugador se columpia hacia los ganchos altos.
+    private CinemachineVirtualCamera camaraPelea;
+    private CinemachineFramingTransposer encuadreCamara;
+
     [Header("Posiciones")]
     [SerializeField] private Vector2 posInicialCampana = new Vector2(8.5f, -0.5f);
     [SerializeField] private Vector2 posInicialVenom = new Vector2(8.5f, -12f);
     [SerializeField] private Vector2 posFinalVenom = new Vector2(8.5f, -0.5f);
-    [SerializeField] private Vector2 posInicialVenomDefeat = new Vector2(22f, -12f);
-    [SerializeField] private Vector2 posFinalVenomDefeat = new Vector2(22f, -1f);
+    [SerializeField] private Vector2 posInicialVenomDefeat = new Vector2(8.5f, -12f);
+    [SerializeField] private Vector2 posFinalVenomDefeat = new Vector2(8.5f, -1f);
 
     [Header("Velocidades")]
     [SerializeField] private float velocidadVenom = 5f;
@@ -134,8 +140,14 @@ public class VenomControler : MonoBehaviour
     [Min(1)]
     [SerializeField] private int maxAtaquesSimultaneos = 1;
 
-    [Header("Final")]
-    [SerializeField] private float esperaVictoria = 5f;
+    [Header("Final: animacion de derrota")]
+    [Tooltip("Altura del Venom grande en la que solo se ve la cabeza.")]
+    [SerializeField] private float alturaSoloCabeza = -9.5f;
+    [Tooltip("Cuanto vuelve a subir antes de caer del todo.")]
+    [SerializeField] private float alturaRebote = 1.5f;
+    [SerializeField] private float velocidadBajadaLenta = 1.4f;
+    [SerializeField] private float velocidadSubida = 2.2f;
+    [SerializeField] private float velocidadBajadaFinal = 4f;
 
     private class Ataque
     {
@@ -166,6 +178,23 @@ public class VenomControler : MonoBehaviour
     private bool derrotaIniciada;
     private bool victoriaEnMarcha;
     private bool referenciasOk;
+
+    private enum FaseDerrota
+    {
+        Ninguna,
+        EsperandoLostLife,
+        BajandoCabeza,
+        Subiendo,
+        BajandoFinal,
+        SubiendoPequeno,
+        EsperandoToque
+    }
+
+    private FaseDerrota faseDerrota = FaseDerrota.Ninguna;
+    private AudioSource audioDerrota;
+    private AudioClip clipLostLife;
+    private AudioClip clipDeathSound;
+    private ControladorVolumenes volumenes;
 
     private ConfiguracionVida ConfiguracionActual
     {
@@ -284,6 +313,19 @@ public class VenomControler : MonoBehaviour
 
     private void Start()
     {
+        camaraPelea = FindFirstObjectByType<CinemachineVirtualCamera>();
+        if (camaraPelea != null)
+            encuadreCamara = camaraPelea.GetCinemachineComponent<CinemachineFramingTransposer>();
+
+        audioDerrota = GetComponent<AudioSource>();
+        if (audioDerrota == null)
+            audioDerrota = gameObject.AddComponent<AudioSource>();
+        audioDerrota.playOnAwake = false;
+        audioDerrota.loop = false;
+        clipLostLife = Resources.Load<AudioClip>("Sounds/FinalBossScene/venom_lostlife");
+        clipDeathSound = Resources.Load<AudioClip>("Sounds/FinalBossScene/death_sound");
+        volumenes = FindFirstObjectByType<ControladorVolumenes>();
+
         fundido = ResolverReferencia(fundido, "Panel", "fundido");
         animator = fundido != null ? fundido.GetComponent<Animator>() : null;
 
@@ -389,10 +431,14 @@ public class VenomControler : MonoBehaviour
         if (mv_venom_defeat)
         {
             IniciarDerrota();
-            DefeatVenom();
+            ActualizarDerrota();
+        }
+        else
+        {
+            MoveVenom();
         }
 
-        MoveVenom();
+        LimitarEncuadreCamara();
 
         if (introEnMarcha)
         {
@@ -404,6 +450,9 @@ public class VenomControler : MonoBehaviour
 
             return;
         }
+
+        if (mv_venom_defeat)
+            return;
 
         MoverAtaques();
     }
@@ -529,7 +578,25 @@ public class VenomControler : MonoBehaviour
             return;
 
         derrotaIniciada = true;
+
+        // Primero venom_lostlife; cuando termine empezara la bajada con el rugido.
+        faseDerrota = FaseDerrota.EsperandoLostLife;
+        ReproducirSonidoDerrota(
+            clipLostLife,
+            volumenes != null ? volumenes.volumenVenomLostLife : 0.45f);
+
+        // El Venom grande arranca desde arriba, aunque la intro aun no hubiera
+        // terminado, para que la bajada siempre empiece desde el mismo sitio.
+        introEnMarcha = false;
+        bloqueoJugador = false;
         mv_venom = false;
+
+        if (venom != null)
+        {
+            venom.SetActive(true);
+            PonerPosicion(venom.transform, posFinalVenom);
+        }
+
         proximoInicioPermitidoEn = 0f;
 
         for (int i = 0; i < atacando.Length; i++)
@@ -597,7 +664,14 @@ public class VenomControler : MonoBehaviour
 
         derrotaIniciada = false;
         victoriaEnMarcha = false;
+        faseDerrota = FaseDerrota.Ninguna;
         proximoInicioPermitidoEn = 0f;
+
+        if (audioDerrota != null)
+            audioDerrota.Stop();
+
+        if (volumenes != null)
+            volumenes.VolverAMusicaInicio();
 
         for (int i = 0; i < atacando.Length; i++)
         {
@@ -610,6 +684,9 @@ public class VenomControler : MonoBehaviour
         Player jugador = player.GetComponent<Player>();
         if (jugador != null)
             jugador.ReiniciarEstado();
+
+        if (venom != null)
+            venom.SetActive(true);
 
         PonerPosicion(venom.transform, posInicialVenom);
         PonerPosicion(venom_defeat.transform, posInicialVenomDefeat);
@@ -684,35 +761,128 @@ public class VenomControler : MonoBehaviour
         }
     }
 
+    private void LimitarEncuadreCamara()
+    {
+        if (camaraPelea == null || encuadreCamara == null || camaraPelea.Follow == null)
+            return;
+
+        // La camara sigue al jugador y, al columpiarse en los ganchos altos,
+        // Venom (abajo) se salia del encuadre. Se aleja un poco la camara y se
+        // centra entre el suelo y el jugador para que sigan viéndose los dos.
+        float alturaJugador = camaraPelea.Follow.position.y;
+        Camera camara = Camera.main;
+        float fov = camara != null && camara.fieldOfView > 0f ? camara.fieldOfView : 60f;
+        float tangente = Mathf.Tan(fov * Mathf.Deg2Rad * 0.5f);
+
+        float distancia = Mathf.Max(
+            10f, (alturaJugador + 1f) / (2f * tangente) * 1.05f);
+        encuadreCamara.m_CameraDistance = Mathf.Min(distancia, 16f);
+
+        float centro = (alturaJugador - 1f) * 0.5f;
+        encuadreCamara.m_TrackedObjectOffset.y = Mathf.Min(0f, centro - alturaJugador);
+    }
+
     private void MoveVenom()
     {
         Vector2 destino = mv_venom ? posFinalVenom : posInicialVenom;
         MoverHacia(venom.transform, destino, velocidadVenom * Time.deltaTime);
     }
 
-    private void DefeatVenom()
+    // Secuencia de derrota guiada por el estado de la animacion y del audio,
+    // no por temporizadores. El pequeño solo se puede tocar cuando ya ha subido.
+    private void ActualizarDerrota()
     {
-        MoverHacia(
-            venom_defeat.transform,
-            posFinalVenomDefeat,
-            velocidadVenom * Time.deltaTime);
+        if (venom == null || venom_defeat == null)
+            return;
 
-        if (!victoriaEnMarcha &&
-            Vector2.Distance(venom_defeat.transform.position, posFinalVenomDefeat) <= 0.02f)
+        switch (faseDerrota)
         {
-            victoriaEnMarcha = true;
-            StartCoroutine(EsperarVictoria());
+            case FaseDerrota.EsperandoLostLife:
+                if (audioDerrota == null || !audioDerrota.isPlaying)
+                {
+                    faseDerrota = FaseDerrota.BajandoCabeza;
+                    ReproducirRugido();
+                }
+                break;
+
+            case FaseDerrota.BajandoCabeza:
+                MoverAlturaVenom(
+                    alturaSoloCabeza, velocidadBajadaLenta * Time.deltaTime);
+                if (venom.transform.position.y <= alturaSoloCabeza)
+                {
+                    PonerAlturaVenom(alturaSoloCabeza);
+                    ReproducirRugido();
+                    faseDerrota = FaseDerrota.Subiendo;
+                }
+                break;
+
+            case FaseDerrota.Subiendo:
+                MoverAlturaVenom(
+                    alturaSoloCabeza + alturaRebote, velocidadSubida * Time.deltaTime);
+                if (venom.transform.position.y >= alturaSoloCabeza + alturaRebote)
+                {
+                    PonerAlturaVenom(alturaSoloCabeza + alturaRebote);
+                    // No se reinicia el rugido: sigue sonando el que acaba de ejecutar.
+                    faseDerrota = FaseDerrota.BajandoFinal;
+                }
+                break;
+
+            case FaseDerrota.BajandoFinal:
+                MoverAlturaVenom(
+                    posInicialVenom.y, velocidadBajadaFinal * Time.deltaTime);
+                if (venom.transform.position.y <= posInicialVenom.y)
+                {
+                    PonerAlturaVenom(posInicialVenom.y);
+                    venom.SetActive(false);
+                    faseDerrota = FaseDerrota.SubiendoPequeno;
+                }
+                break;
+
+            case FaseDerrota.SubiendoPequeno:
+                MoverHacia(
+                    venom_defeat.transform,
+                    posFinalVenomDefeat,
+                    velocidadVenom * Time.deltaTime);
+                if (Vector2.Distance(
+                        venom_defeat.transform.position,
+                        posFinalVenomDefeat) <= 0.02f)
+                {
+                    victoriaEnMarcha = true;
+                    victoriaLista = true;
+                    faseDerrota = FaseDerrota.EsperandoToque;
+                }
+                break;
         }
     }
 
-    private IEnumerator EsperarVictoria()
+    private void MoverAlturaVenom(float alturaDestino, float paso)
     {
-        yield return new WaitForSeconds(esperaVictoria);
+        Vector3 posicion = venom.transform.position;
+        float altura = Mathf.MoveTowards(posicion.y, alturaDestino, paso);
+        venom.transform.position = new Vector3(posicion.x, altura, posicion.z);
+    }
 
-        if (!victoriaLista)
-        {
-            victoriaLista = true;
-            Botones.CargarEscena(Botones.FinalSceneName);
-        }
+    private void PonerAlturaVenom(float altura)
+    {
+        Vector3 posicion = venom.transform.position;
+        venom.transform.position = new Vector3(posicion.x, altura, posicion.z);
+    }
+
+    private void ReproducirRugido()
+    {
+        ReproducirSonidoDerrota(
+            clipDeathSound,
+            volumenes != null ? volumenes.volumenDeathSound : 0.5f);
+    }
+
+    private void ReproducirSonidoDerrota(AudioClip clip, float volumen)
+    {
+        if (audioDerrota == null || clip == null)
+            return;
+
+        audioDerrota.Stop();
+        audioDerrota.clip = clip;
+        audioDerrota.volume = Mathf.Clamp01(volumen);
+        audioDerrota.Play();
     }
 }

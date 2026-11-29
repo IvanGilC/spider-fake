@@ -5,7 +5,7 @@ using UnityEngine;
 public class BrazosScript : MonoBehaviour
 {
     Player playerScript;
-    float numeroNodos;
+    int numeroNodos;
 
     // Start is called before the first frame update
     void Start()
@@ -17,7 +17,7 @@ public class BrazosScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -27,19 +27,10 @@ public class BrazosScript : MonoBehaviour
             playerScript.ComprobarTriggerMuerte(collision);
         }
 
-        //Si colisiona con un nodo guardamos el objeto
         if (collision.tag == "Nodo")
         {
             numeroNodos++;
-            if (playerScript != null && playerScript.mState != Player.States.Swing)
-            {
-                playerScript.guardarNodo(collision.gameObject);
-                SpriteRenderer spriteNodo = collision.gameObject.GetComponent<SpriteRenderer>();
-                if (spriteNodo != null)
-                {
-                    spriteNodo.color = Color.black;
-                }
-            }
+            GuardarNodoMasCercano(collision);
         }
     }
 
@@ -50,9 +41,11 @@ public class BrazosScript : MonoBehaviour
             playerScript.ComprobarTriggerMuerte(collision);
         }
 
-        if (playerScript != null && numeroNodos == 1 && collision.tag == "Nodo" && playerScript.mState != Player.States.Swing)
+        // El radio de los brazos toca varios ganchos a la vez. Siempre se
+        // selecciona el mas cercano, no el ultimo que entro en la trigger.
+        if (collision.tag == "Nodo")
         {
-            playerScript.guardarNodo(collision.gameObject);
+            GuardarNodoMasCercano(collision);
         }
     }
 
@@ -60,13 +53,39 @@ public class BrazosScript : MonoBehaviour
     {
         if (collision.tag == "Nodo")
         {
-            numeroNodos--;
-            //Si pierde la colision con un nodo, y no se esta balanceando actualmente, quitamos ese nodo
-            if (playerScript != null && !Input.GetKey("c") && numeroNodos == 0)
+            numeroNodos = Mathf.Max(0, numeroNodos - 1);
+
+            if (playerScript == null)
+                return;
+
+            if (playerScript.EsNodoActual(collision.gameObject) &&
+                playerScript.mState != Player.States.Swing)
+            {
+                playerScript.quitarNodo();
+            }
+            else if (numeroNodos == 0 && !Input.GetKey("c"))
             {
                 playerScript.quitarNodo();
             }
         }
-        
+    }
+
+    private void GuardarNodoMasCercano(Collider2D collision)
+    {
+        if (playerScript == null || playerScript.mState == Player.States.Swing)
+            return;
+
+        float distancia = Vector2.Distance(
+            playerScript.transform.position,
+            collision.ClosestPoint(playerScript.transform.position));
+
+        playerScript.guardarNodo(collision.gameObject, distancia);
+    }
+
+    // Lo llama Player al morir o reiniciar: el contador de la trigger no puede
+    // quedar desincronizado respecto al nodo que tiene guardado el jugador.
+    public void ReiniciarConteoNodos()
+    {
+        numeroNodos = 0;
     }
 }

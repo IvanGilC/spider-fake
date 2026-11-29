@@ -82,6 +82,19 @@ public class ControladorVolumenes : MonoBehaviour
         }
 
         musicaBossOriginal = musicaPrincipal.clip;
+        VolverAMusicaInicio();
+    }
+
+    //Lo llama el GameController al golpear la campana final: para la musica de
+    //pelea y vuelve el ruido de alcantarilla, tambien en bucle. Es idempotente.
+    public void VolverAMusicaInicio()
+    {
+        if (musicaPrincipal == null ||
+            SceneManager.GetActiveScene().name != Botones.FinalBossSceneName)
+        {
+            return;
+        }
+
         AudioClip intro = musicaAntesCampana != null
             ? musicaAntesCampana
             : Resources.Load<AudioClip>("Sounds/FinalBossScene/sewer_drain");
@@ -90,6 +103,11 @@ public class ControladorVolumenes : MonoBehaviour
         {
             Debug.LogWarning("[ControladorVolumenes] No se encontró sewer_drain.");
             ActivarMusicaPelea();
+            return;
+        }
+
+        if (musicaBossActiva && musicaPrincipal.clip == intro)
+        {
             return;
         }
 

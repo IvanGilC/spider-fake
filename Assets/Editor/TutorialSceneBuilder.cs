@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
-using Cinemachine;
+using Unity.Cinemachine;
 
 // Genera TutorialScene con los prefabs del proyecto.
 // Se ejecuta desde Herramientas > Construir TutorialScene (o en batch con -executeMethod).
@@ -187,7 +187,7 @@ public static class TutorialSceneBuilder
         {
             vcam.Follow = jugador.transform;
             vcam.LookAt = jugador.transform;
-            vcam.m_Lens.Orthographic = true;
+            vcam.m_Lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
             vcam.m_Lens.OrthographicSize = 6f;
         }
     }

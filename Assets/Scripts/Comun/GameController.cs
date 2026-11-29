@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 
@@ -23,6 +24,12 @@ public class GameController : MonoBehaviour
     public AudioClip[] audios;
     private AudioSource controlAudio;
     private ControladorVolumenes volumenes;
+
+    // Los clips se cargan una sola vez. Resources.Load dentro del golpe
+    // descomprimia el mp3 en la misma frame y se notaba un retraso al dar
+    // dos campanas seguidas.
+    private readonly Dictionary<string, AudioClip> clipsCache = new Dictionary<string, AudioClip>();
+    private readonly List<Coroutine> sonidosCampanaPendientes = new List<Coroutine>();
 
     // Start is called before the first frame update
     void Start()
@@ -80,6 +87,20 @@ public class GameController : MonoBehaviour
         }
 
         volumenes = FindFirstObjectByType<ControladorVolumenes>();
+
+        PrecalentarClipsBoss();
+    }
+
+    private void PrecalentarClipsBoss()
+    {
+        if (SceneManager.GetActiveScene().name != Botones.FinalBossSceneName)
+        {
+            return;
+        }
+
+        ObtenerClip("Sounds/FinalBossScene/campana");
+        ObtenerClip("Sounds/FinalBossScene/venom_inicio");
+        ObtenerClip("Sounds/FinalBossScene/venom_lostlife");
     }
 
     // Update is called once per frame
@@ -263,9 +284,14 @@ public class GameController : MonoBehaviour
     }
 
     // La campana suena en cada golpe. El sonido de vida perdida entra antes de
-    // que termine la campana, superponiendose al final de esta.
+    // que termine la campana, excepto en el ultimo: ahi lo toma VenomControler
+    // para encadenarlo con la animacion de derrota.
     public void campanaGolpeada(bool primerToque, bool ultimoToque = false)
     {
+        // Con dos golpes rapidos, los sonidos aplazados del primero llegarian
+        // encima del segundo. Se descartan y se reprograman desde el ultimo golpe.
+        CancelarSonidosCampana();
+
         //La música de entrada se sustituye por la de la pelea en el primer golpe.
         if (volumenes == null)
         {
@@ -274,44 +300,81 @@ public class GameController : MonoBehaviour
 
         if (volumenes != null)
         {
-            volumenes.ActivarMusicaPelea();
+            // En la campana final se corta la pelea y vuelve el sewer_drain.
+            if (ultimoToque)
+                volumenes.VolverAMusicaInicio();
+            else
+                volumenes.ActivarMusicaPelea();
         }
 
-        AudioClip campana = Resources.Load<AudioClip>("Sounds/FinalBossScene/campana");
+        AudioClip campana = ObtenerClip("Sounds/FinalBossScene/campana");
         reproducirClip(campana, volumenes != null ? volumenes.volumenCampana : 0.5f);
 
         if (primerToque)
         {
-            reproducirRecurso("Sounds/FinalBossScene/venom_inicio", volumenes != null ? volumenes.volumenVenomInicio : 0.5f);
+            reproducirClip(
+                ObtenerClip("Sounds/FinalBossScene/venom_inicio"),
+                volumenes != null ? volumenes.volumenVenomInicio : 0.5f);
         }
 
-        float retraso = campana != null ? campana.length * 0.6f : 0.2f;
-        StartCoroutine(ReproducirTras(
-            retraso,
-            "Sounds/FinalBossScene/venom_lostlife",
-            volumenes != null ? volumenes.volumenVenomLostLife : 0.45f));
-
-        //En el ultimo golpe, death_sound entra justo cuando termina la campana,
-        //mientras Venom hace su animacion de muerte.
-        if (ultimoToque)
+        // En la ultima campana VenomControler reproduce venom_lostlife y,
+        // cuando termina, encadena los rugidos con su animacion.
+        if (!ultimoToque)
         {
-            float finCampana = campana != null ? campana.length : 0.2f;
-            StartCoroutine(ReproducirTras(
-                finCampana,
-                "Sounds/FinalBossScene/death_sound",
-                volumenes != null ? volumenes.volumenDeathSound : 0.5f));
+            float retraso = campana != null ? campana.length * 0.6f : 0.2f;
+            ProgramarSonidoCampana(
+                retraso,
+                "Sounds/FinalBossScene/venom_lostlife",
+                volumenes != null ? volumenes.volumenVenomLostLife : 0.45f);
         }
     }
 
-    private IEnumerator ReproducirTras(float espera, string ruta, float volumen)
+    private void ProgramarSonidoCampana(float espera, string ruta, float volumen)
+    {
+        AudioClip clip = ObtenerClip(ruta);
+        if (clip == null)
+        {
+            return;
+        }
+
+        sonidosCampanaPendientes.Add(
+            StartCoroutine(ReproducirTras(espera, clip, volumen)));
+    }
+
+    private void CancelarSonidosCampana()
+    {
+        for (int i = 0; i < sonidosCampanaPendientes.Count; i++)
+        {
+            if (sonidosCampanaPendientes[i] != null)
+            {
+                StopCoroutine(sonidosCampanaPendientes[i]);
+            }
+        }
+
+        sonidosCampanaPendientes.Clear();
+    }
+
+    private IEnumerator ReproducirTras(float espera, AudioClip clip, float volumen)
     {
         yield return new WaitForSeconds(espera);
-        reproducirRecurso(ruta, volumen);
+        reproducirClip(clip, volumen);
+    }
+
+    private AudioClip ObtenerClip(string ruta)
+    {
+        AudioClip clip;
+        if (!clipsCache.TryGetValue(ruta, out clip) || clip == null)
+        {
+            clip = Resources.Load<AudioClip>(ruta);
+            clipsCache[ruta] = clip;
+        }
+
+        return clip;
     }
 
     private void reproducirRecurso(string ruta, float volumen)
     {
-        AudioClip clip = Resources.Load<AudioClip>(ruta);
+        AudioClip clip = ObtenerClip(ruta);
         if (clip == null)
         {
             Debug.LogWarning("[GameController] No se encontró " + ruta);

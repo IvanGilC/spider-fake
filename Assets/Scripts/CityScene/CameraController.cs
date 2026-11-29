@@ -1,4 +1,4 @@
-using Cinemachine;
+using Unity.Cinemachine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -96,8 +96,8 @@ public class CameraController : MonoBehaviour
             return;
         }
 
-        multiChannelPerlin.m_AmplitudeGain = 1;
-        multiChannelPerlin.m_FrequencyGain = 1;
+        multiChannelPerlin.AmplitudeGain = 1;
+        multiChannelPerlin.FrequencyGain = 1;
     }
 
     public void restartShake()
@@ -107,6 +107,6 @@ public class CameraController : MonoBehaviour
             return;
         }
 
-        multiChannelPerlin.m_AmplitudeGain = 0;
+        multiChannelPerlin.AmplitudeGain = 0;
     }
 }
