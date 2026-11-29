@@ -18,6 +18,15 @@ public class Botones : MonoBehaviour
 
     public void Controles()
     {
+        // En el menú los controles son un panel superpuesto; en cualquier otra
+        // escena se mantiene la escena independiente de controles.
+        if (SceneManager.GetActiveScene().name == MenuSceneName &&
+            ControladorControles.Instancia != null)
+        {
+            ControladorControles.Instancia.Mostrar();
+            return;
+        }
+
         CargarEscena(ControlsSceneName);
     }
 
@@ -28,6 +37,14 @@ public class Botones : MonoBehaviour
 
     public void Volver()
     {
+        // El botón del prefab de controles cierra el panel cuando está abierto
+        // en el menú. Fuera de ahí sigue siendo "volver al menú".
+        if (ControladorControles.Instancia != null &&
+            ControladorControles.Instancia.CerrarSiAbierto())
+        {
+            return;
+        }
+
         CargarEscena(MenuSceneName);
     }
 
