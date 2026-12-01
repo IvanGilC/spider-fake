@@ -2684,9 +2684,9 @@ MonoBehaviour:
   - 2.5
   maxAtaquesSimultaneos: 4
   alturaSoloCabeza: -9.5
-  alturaRebote: 1.5
+  alturaRebote: 4.5
   velocidadBajadaLenta: 1.4
-  velocidadSubida: 3
+  velocidadSubida: 2
   velocidadBajadaFinal: 2
 --- !u!4 &707248967
 Transform:

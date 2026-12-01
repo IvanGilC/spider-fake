@@ -138,9 +138,9 @@ public class VenomControler : MonoBehaviour
     [Tooltip("Altura del Venom grande en la que solo se ve la cabeza.")]
     [SerializeField] private float alturaSoloCabeza = -9.5f;
     [Tooltip("Cuanto vuelve a subir antes de caer del todo.")]
-    [SerializeField] private float alturaRebote = 1.5f;
+    [SerializeField] private float alturaRebote = 4.5f;
     [SerializeField] private float velocidadBajadaLenta = 1.4f;
-    [SerializeField] private float velocidadSubida = 3f;
+    [SerializeField] private float velocidadSubida = 2f;
     [SerializeField] private float velocidadBajadaFinal = 2f;
 
     private class Ataque
