@@ -18,7 +18,7 @@ public class Botones : MonoBehaviour
 
     public void Controles()
     {
-        // En el menú los controles son un panel superpuesto; en cualquier otra
+        // En el menu los controles son un panel superpuesto; en cualquier otra
         // escena se mantiene la escena independiente de controles.
         if (SceneManager.GetActiveScene().name == MenuSceneName &&
             ControladorControles.Instancia != null)
@@ -37,8 +37,8 @@ public class Botones : MonoBehaviour
 
     public void Volver()
     {
-        // El botón del prefab de controles cierra el panel cuando está abierto
-        // en el menú. Fuera de ahí sigue siendo "volver al menú".
+        // El boton del prefab de controles cierra el panel cuando esta abierto
+        // en el menu. Fuera de ahi sigue siendo "volver al menu".
         if (ControladorControles.Instancia != null &&
             ControladorControles.Instancia.CerrarSiAbierto())
         {
@@ -77,7 +77,7 @@ public class Botones : MonoBehaviour
     {
         if (!Application.CanStreamedLevelBeLoaded(nombreEscena))
         {
-            Debug.LogError("[Botones] La escena '" + nombreEscena + "' no está en Build Settings.");
+            Debug.LogError("[Botones] La escena '" + nombreEscena + "' no esta en Build Settings.");
             return;
         }
 

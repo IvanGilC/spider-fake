@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Unity.Cinemachine;
 
 public class VenomControler : MonoBehaviour
 {
@@ -14,7 +13,7 @@ public class VenomControler : MonoBehaviour
     private const int IDX_BOLAS = 12;
     private const int IDX_PINCHOS = 17;
 
-    // Posiciones de los ataques seg�n el dise�o del nivel.
+    // Posiciones de los ataques segun el diseno del nivel.
     private static readonly float[] cascadasX = { -1f, 10f, 21f };
     private static readonly float[] punosX =
         { -3.31f, 0.44f, 4.19f, 7.94f, 11.75f, 15.5f, 19.25f, 23f };
@@ -29,7 +28,7 @@ public class VenomControler : MonoBehaviour
     private static bool mv_venom_defeat = false;
     private static bool victoriaLista = false;
 
-    // Intro: Venom sube a su posici�n antes de que empiecen los ataques.
+    // Intro: Venom sube a su posicion antes de que empiecen los ataques.
     private static bool introEnMarcha = false;
     private static bool bloqueoJugador = false;
 
@@ -57,17 +56,12 @@ public class VenomControler : MonoBehaviour
     public GameObject[] bolas = new GameObject[5];
     public GameObject[] pinchos = new GameObject[2];
 
-    // Camara de la escena: se limita el seguimiento para que Venom no salga
-    // del encuadre cuando el jugador se columpia hacia los ganchos altos.
-    private CinemachineVirtualCamera camaraPelea;
-    private CinemachineFramingTransposer encuadreCamara;
-
     [Header("Posiciones")]
     [SerializeField] private Vector2 posInicialCampana = new Vector2(8.5f, -0.5f);
-    [SerializeField] private Vector2 posInicialVenom = new Vector2(8.5f, -12f);
+    [SerializeField] private Vector2 posInicialVenom = new Vector2(8.5f, -16f);
     [SerializeField] private Vector2 posFinalVenom = new Vector2(8.5f, -0.5f);
     [SerializeField] private Vector2 posInicialVenomDefeat = new Vector2(8.5f, -12f);
-    [SerializeField] private Vector2 posFinalVenomDefeat = new Vector2(8.5f, -1f);
+    [SerializeField] private Vector2 posFinalVenomDefeat = new Vector2(8.5f, -0.7544f);
 
     [Header("Velocidades")]
     [SerializeField] private float velocidadVenom = 5f;
@@ -79,7 +73,7 @@ public class VenomControler : MonoBehaviour
         [Range(1, VIDAS_MAX)]
         public int vidasRestantes = 5;
 
-        [Tooltip("�ndices: 0 inundaci�n, 1-3 cascadas, 4-11 pu�os, 12-16 bolas, 17-18 pinchos")]
+        [Tooltip("Indices: 0 inundacion, 1-3 cascadas, 4-11 punos, 12-16 bolas, 17-18 pinchos")]
         public int[] ataques = { 0, 1 };
 
         [Min(0f)]
@@ -122,21 +116,21 @@ public class VenomControler : MonoBehaviour
         }
     };
 
-    [Header("Duración de cada ataque antes de retroceder")]
-    [Tooltip("Índices: 0 inundación; 1-3 cascadas; 4-11 puños; 12-16 bolas; 17-18 pinchos")]
+    [Header("Duracion de cada ataque antes de retroceder")]
+    [Tooltip("Indices: 0 inundacion; 1-3 cascadas; 4-11 punos; 12-16 bolas; 17-18 pinchos")]
     [SerializeField]
     private float[] duracionesPorAtaque =
     {
-        2.5f,                       // 0 inundación
+        2.5f,                       // 0 inundacion
         4f, 4f, 4f,                 // 1-3 cascadas
-        0.75f, 0.75f, 0.75f, 0.75f, // 4-7 puños
-        0.75f, 0.75f, 0.75f, 0.75f, // 8-11 puños
+        0.75f, 0.75f, 0.75f, 0.75f, // 4-7 punos
+        0.75f, 0.75f, 0.75f, 0.75f, // 8-11 punos
         3f, 3f, 3f, 3f, 3f,         // 12-16 bolas
         2.5f, 2.5f                  // 17-18 pinchos
     };
 
     [Header("Concurrencia")]
-    [Tooltip("Máximo de ataques activos a la vez. Cuenta desde que se inician hasta que vuelven a su posición inicial.")]
+    [Tooltip("Maximo de ataques activos a la vez. Cuenta desde que se inician hasta que vuelven a su posicion inicial.")]
     [Min(1)]
     [SerializeField] private int maxAtaquesSimultaneos = 1;
 
@@ -146,8 +140,8 @@ public class VenomControler : MonoBehaviour
     [Tooltip("Cuanto vuelve a subir antes de caer del todo.")]
     [SerializeField] private float alturaRebote = 1.5f;
     [SerializeField] private float velocidadBajadaLenta = 1.4f;
-    [SerializeField] private float velocidadSubida = 2.2f;
-    [SerializeField] private float velocidadBajadaFinal = 4f;
+    [SerializeField] private float velocidadSubida = 3f;
+    [SerializeField] private float velocidadBajadaFinal = 2f;
 
     private class Ataque
     {
@@ -245,7 +239,7 @@ public class VenomControler : MonoBehaviour
         {
             Debug.LogWarning(
                 "[VenomControler] La referencia '" + campo +
-                "' no estaba asignada. Se encontr� '" + nombre + "'.");
+                "' no estaba asignada. Se encontro '" + nombre + "'.");
         }
 
         return encontrado;
@@ -309,14 +303,10 @@ public class VenomControler : MonoBehaviour
             ComprobarReferencia(faltantes, grupo[i], nombre + "[" + i + "]");
     }
 
-    // ---------- Inicializaci�n ----------
+    // ---------- Inicializacion ----------
 
     private void Start()
     {
-        camaraPelea = FindFirstObjectByType<CinemachineVirtualCamera>();
-        if (camaraPelea != null)
-            encuadreCamara = camaraPelea.GetCinemachineComponent<CinemachineFramingTransposer>();
-
         audioDerrota = GetComponent<AudioSource>();
         if (audioDerrota == null)
             audioDerrota = gameObject.AddComponent<AudioSource>();
@@ -347,7 +337,7 @@ public class VenomControler : MonoBehaviour
             pinchos, "Ataque_pinchos_final", "pinchos", 2);
 
         if (campana == null)
-            Debug.LogWarning("[VenomControler] No se encontr� 'Campana_final'.");
+            Debug.LogWarning("[VenomControler] No se encontro 'Campana_final'.");
 
         referenciasOk = ValidarReferencias();
 
@@ -438,8 +428,6 @@ public class VenomControler : MonoBehaviour
             MoveVenom();
         }
 
-        LimitarEncuadreCamara();
-
         if (introEnMarcha)
         {
             if (Vector2.Distance(venom.transform.position, posFinalVenom) <= 0.05f)
@@ -479,7 +467,7 @@ public class VenomControler : MonoBehaviour
         }
     }
 
-    // ---------- Activaci�n por zonas ----------
+    // ---------- Activacion por zonas ----------
 
     private int ObtenerAtaquesActivos()
     {
@@ -516,9 +504,9 @@ public class VenomControler : MonoBehaviour
         return Mathf.Max(0f, config.intervaloEntreInicios);
     }
 
-    // Lo llama ZonaActivacionAtaque mientras el jugador está dentro de la zona.
+    // Lo llama ZonaActivacionAtaque mientras el jugador esta dentro de la zona.
     // El controlador aplica un timeout global: mientras no expire, no se inicia
-    // ningún ataque, aunque sea de otra zona y aunque el anterior siga en movimiento.
+    // ningun ataque, aunque sea de otra zona y aunque el anterior siga en movimiento.
     public void IntentarActivarAtaque(int indiceAtaque)
     {
         if (!referenciasOk ||
@@ -553,13 +541,13 @@ public class VenomControler : MonoBehaviour
             return;
         }
 
-        // El timeout global limita los inicios, independientemente de cuántos
+        // El timeout global limita los inicios, independientemente de cuantos
         // ataques sigan en movimiento.
         if (Time.time < proximoInicioPermitidoEn)
             return;
 
-        // Límite configurable de ataques simultáneos. Cuenta también los que
-        // están regresando: hasta que no vuelven a inicio, no se liberan.
+        // Limite configurable de ataques simultaneos. Cuenta tambien los que
+        // estan regresando: hasta que no vuelven a inicio, no se liberan.
         if (ObtenerAtaquesActivos() >= Mathf.Max(1, maxAtaquesSimultaneos))
             return;
 
@@ -623,7 +611,7 @@ public class VenomControler : MonoBehaviour
 
     // ---------- Reinicio ----------
 
-    //Al morir el jugador solo se acompaña el respawn con el fundido.
+    //Al morir el jugador solo se acompana el respawn con el fundido.
     //Se mantienen las vidas de Venom, la fase actual y los ataques en curso.
     public void ReaccionarMuerteJugador()
     {
@@ -733,8 +721,8 @@ public class VenomControler : MonoBehaviour
 
                 tiempoRestanteAtaque[i] -= Time.deltaTime;
 
-                // La duración configurada manda: el ataque no retrocede hasta que
-                // se agota, aunque ya haya llegado a su posición final.
+                // La duracion configurada manda: el ataque no retrocede hasta que
+                // se agota, aunque ya haya llegado a su posicion final.
                 if (tiempoRestanteAtaque[i] <= 0f)
                 {
                     atacando[i] = false;
@@ -761,27 +749,6 @@ public class VenomControler : MonoBehaviour
         }
     }
 
-    private void LimitarEncuadreCamara()
-    {
-        if (camaraPelea == null || encuadreCamara == null || camaraPelea.Follow == null)
-            return;
-
-        // La camara sigue al jugador y, al columpiarse en los ganchos altos,
-        // Venom (abajo) se salia del encuadre. Se aleja un poco la camara y se
-        // centra entre el suelo y el jugador para que sigan viéndose los dos.
-        float alturaJugador = camaraPelea.Follow.position.y;
-        Camera camara = Camera.main;
-        float fov = camara != null && camara.fieldOfView > 0f ? camara.fieldOfView : 60f;
-        float tangente = Mathf.Tan(fov * Mathf.Deg2Rad * 0.5f);
-
-        float distancia = Mathf.Max(
-            10f, (alturaJugador + 1f) / (2f * tangente) * 1.05f);
-        encuadreCamara.m_CameraDistance = Mathf.Min(distancia, 16f);
-
-        float centro = (alturaJugador - 1f) * 0.5f;
-        encuadreCamara.m_TrackedObjectOffset.y = Mathf.Min(0f, centro - alturaJugador);
-    }
-
     private void MoveVenom()
     {
         Vector2 destino = mv_venom ? posFinalVenom : posInicialVenom;
@@ -789,7 +756,7 @@ public class VenomControler : MonoBehaviour
     }
 
     // Secuencia de derrota guiada por el estado de la animacion y del audio,
-    // no por temporizadores. El pequeño solo se puede tocar cuando ya ha subido.
+    // no por temporizadores. El pequeno solo se puede tocar cuando ya ha subido.
     private void ActualizarDerrota()
     {
         if (venom == null || venom_defeat == null)
@@ -847,6 +814,7 @@ public class VenomControler : MonoBehaviour
                         venom_defeat.transform.position,
                         posFinalVenomDefeat) <= 0.02f)
                 {
+                    PonerPosicion(venom_defeat.transform, posFinalVenomDefeat);
                     victoriaEnMarcha = true;
                     victoriaLista = true;
                     faseDerrota = FaseDerrota.EsperandoToque;

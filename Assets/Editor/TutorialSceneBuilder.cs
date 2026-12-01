@@ -37,7 +37,7 @@ public static class TutorialSceneBuilder
         AgregarBotonTutorialAlMenu();
 
         EditorSceneManager.OpenScene(EscenaTutorial, OpenSceneMode.Single);
-        Debug.Log("[TutorialSceneBuilder] TutorialScene creada y añadida al Build Settings.");
+        Debug.Log("[TutorialSceneBuilder] TutorialScene creada y anadida al Build Settings.");
     }
 
     private static void ConstruirEscena()
@@ -69,15 +69,15 @@ public static class TutorialSceneBuilder
             EdificioEscalablePath, "Pared escalable", new Vector3(30f, 0f, 0f));
         ColocarSobreSuelo(escalable, SueloArriba);
         CrearTexto(
-            "TREPAR\nAcércate al ladrillo y mantén X\n↑ / ↓ para subir y bajar",
+            "TREPAR\nAcercate al ladrillo y manten X\n↑ / ↓ para subir y bajar",
             new Vector3(23f, 2.2f, 0f), 13f, fuente);
 
-        // 3) Telaraña (hueco con dos ganchos)
+        // 3) Telarana (hueco con dos ganchos)
         CrearPeligro("Peligro - hueco", new Vector3(56f, -7.2f, 0f), new Vector3(13f, 1.2f, 1f), cuadrado);
         Instanciar(GanchoPath, "Gancho 1", new Vector3(54f, 6f, 0f));
         Instanciar(GanchoPath, "Gancho 2", new Vector3(58.5f, 6f, 0f));
         CrearTexto(
-            "TELARAÑA\nAcércate al gancho y mantén C para balancearte\nESPACIO para saltar · suelta C para soltarte",
+            "TELARANA\nAcercate al gancho y manten C para balancearte\nESPACIO para saltar - suelta C para soltarte",
             new Vector3(51f, 2.6f, 0f), 16f, fuente);
 
         // 4) No se puede trepar
@@ -86,18 +86,18 @@ public static class TutorialSceneBuilder
         ColocarSobreSuelo(noEscalable, SueloArriba);
         SetLayerRecursivo(noEscalable, 0);
         CrearTexto(
-            "NO TODO SE PUEDE TREPAR\nEl edificio mojado no es escalable\nUsa la telaraña o busca ladrillos",
+            "NO TODO SE PUEDE TREPAR\nEl edificio mojado no es escalable\nUsa la telarana o busca ladrillos",
             new Vector3(71f, 2.6f, 0f), 15f, fuente);
 
         // 5) Lo que te mata
-        CrearPeligro("Peligro - mortífero", new Vector3(98f, -3.9f, 0f), new Vector3(2.4f, 1f, 1f), cuadrado);
+        CrearPeligro("Peligro - mortifero", new Vector3(98f, -3.9f, 0f), new Vector3(2.4f, 1f, 1f), cuadrado);
         CrearTexto(
-            "PELIGRO\nEsto te mata\nVolverás al último checkpoint",
+            "PELIGRO\nEsto te mata\nVolveras al ultimo checkpoint",
             new Vector3(95f, 2.2f, 0f), 13f, fuente);
 
         CrearTexto("FIN DEL TUTORIAL", new Vector3(113f, 1f, 0f), 10f, fuente);
 
-        // Un checkpoint después de cada enseñanza.
+        // Un checkpoint despues de cada ensenanza.
         float[] checkpoints = { 18f, 42f, 64f, 88f, 108f };
         for (int i = 0; i < checkpoints.Length; i++)
         {
@@ -109,7 +109,7 @@ public static class TutorialSceneBuilder
 
     private static void CrearCielo()
     {
-        GameObject cielo = Instanciar(SueloPath, "Cielo de día", new Vector3(55f, 8f, 0f));
+        GameObject cielo = Instanciar(SueloPath, "Cielo de dia", new Vector3(55f, 8f, 0f));
         cielo.transform.localScale = new Vector3(160f, 50f, 1f);
         SpriteRenderer sr = cielo.GetComponent<SpriteRenderer>();
         sr.color = new Color(0.56f, 0.78f, 0.95f, 1f);
@@ -234,7 +234,7 @@ public static class TutorialSceneBuilder
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ruta);
         if (prefab == null)
-            throw new Exception("[TutorialSceneBuilder] No se encontró el prefab: " + ruta);
+            throw new Exception("[TutorialSceneBuilder] No se encontro el prefab: " + ruta);
 
         GameObject go = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
         go.name = nombre;
@@ -277,7 +277,7 @@ public static class TutorialSceneBuilder
         GameObject plantillaGo = GameObject.Find("COntroles");
         if (plantillaGo == null)
         {
-            Debug.LogWarning("[TutorialSceneBuilder] No se encontró el botón COntroles en MenuScene.");
+            Debug.LogWarning("[TutorialSceneBuilder] No se encontro el boton COntroles en MenuScene.");
             return;
         }
 

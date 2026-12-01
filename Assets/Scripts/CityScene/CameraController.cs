@@ -15,7 +15,7 @@ public class CameraController : MonoBehaviour
         CinemachineVirtualCamera virtualCamera = GetComponent<CinemachineVirtualCamera>();
         if (virtualCamera == null)
         {
-            Debug.LogWarning("[CameraController] No se encontró CinemachineVirtualCamera en este objeto.");
+            Debug.LogWarning("[CameraController] No se encontro CinemachineVirtualCamera en este objeto.");
             return;
         }
 
@@ -24,12 +24,12 @@ public class CameraController : MonoBehaviour
 
         if (transposer == null)
         {
-            Debug.LogWarning("[CameraController] Falta CinemachineFramingTransposer en la cámara virtual.");
+            Debug.LogWarning("[CameraController] Falta CinemachineFramingTransposer en la camara virtual.");
         }
 
         if (multiChannelPerlin == null)
         {
-            Debug.LogWarning("[CameraController] Falta CinemachineBasicMultiChannelPerlin en la cámara virtual.");
+            Debug.LogWarning("[CameraController] Falta CinemachineBasicMultiChannelPerlin en la camara virtual.");
         }
     }
 

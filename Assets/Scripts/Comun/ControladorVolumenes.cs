@@ -1,11 +1,11 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Objeto por escena que centraliza TODOS los volúmenes: música/ambiente,
+// Objeto por escena que centraliza TODOS los volumenes: musica/ambiente,
 // efectos del GameController y audio del jugador.
 public class ControladorVolumenes : MonoBehaviour
 {
-    [Header("Música y ambiente de la escena")]
+    [Header("Musica y ambiente de la escena")]
     [SerializeField] private AudioSource musicaPrincipal;
     [SerializeField] private AudioSource musicaSecundaria;
     [SerializeField] private AudioSource ambiente;
@@ -14,8 +14,8 @@ public class ControladorVolumenes : MonoBehaviour
     [Range(0f, 1f)] [SerializeField] private float volumenMusicaSecundaria = 1f;
     [Range(0f, 1f)] [SerializeField] private float volumenAmbiente = 1f;
 
-    [Header("FinalBossScene: música antes de tocar la campana")]
-    [Tooltip("Si está vacío se carga Sounds/FinalBossScene/sewer_drain desde Resources.")]
+    [Header("FinalBossScene: musica antes de tocar la campana")]
+    [Tooltip("Si esta vacio se carga Sounds/FinalBossScene/sewer_drain desde Resources.")]
     [SerializeField] private AudioClip musicaAntesCampana;
     [Range(0f, 1f)] [SerializeField] private float volumenMusicaAntesCampana = 0.2f;
 
@@ -43,7 +43,7 @@ public class ControladorVolumenes : MonoBehaviour
 
     private void Awake()
     {
-        //En la escena del jefe se impide que arranque la música de pelea sola,
+        //En la escena del jefe se impide que arranque la musica de pelea sola,
         //incluso si el AudioSource sigue con Play On Awake activo en la escena.
         if (SceneManager.GetActiveScene().name == Botones.FinalBossSceneName &&
             musicaPrincipal != null)
@@ -101,7 +101,7 @@ public class ControladorVolumenes : MonoBehaviour
 
         if (intro == null)
         {
-            Debug.LogWarning("[ControladorVolumenes] No se encontró sewer_drain.");
+            Debug.LogWarning("[ControladorVolumenes] No se encontro sewer_drain.");
             ActivarMusicaPelea();
             return;
         }
@@ -120,7 +120,7 @@ public class ControladorVolumenes : MonoBehaviour
     }
 
     //Lo llama el GameController al golpear la campana: termina sewer_drain
-    //y empieza la música de la pelea. Es idempotente.
+    //y empieza la musica de la pelea. Es idempotente.
     public void ActivarMusicaPelea()
     {
         if (musicaPrincipal == null || musicaBossActiva ||
@@ -135,7 +135,7 @@ public class ControladorVolumenes : MonoBehaviour
 
         if (boss == null)
         {
-            Debug.LogWarning("[ControladorVolumenes] No se encontró la música del jefe.");
+            Debug.LogWarning("[ControladorVolumenes] No se encontro la musica del jefe.");
             return;
         }
 

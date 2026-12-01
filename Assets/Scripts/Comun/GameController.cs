@@ -18,7 +18,8 @@ public class GameController : MonoBehaviour
     public TMP_Text muertes, coleccionables;
     static bool initialized;
     static float numMuertes;
-    float numColeccionables;
+    // Los coleccionables se conservan entre escenas, igual que las muertes.
+    static float numColeccionables;
 
     //Audios
     public AudioClip[] audios;
@@ -43,32 +44,31 @@ public class GameController : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("[GameController] No se encontró ningún objeto con la etiqueta SpawnCoche.");
+            Debug.LogWarning("[GameController] No se encontro ningun objeto con la etiqueta SpawnCoche.");
         }
 
         luzGlobal = GameObject.Find("LuzGlobal");
         if (luzGlobal == null)
         {
-            Debug.LogWarning("[GameController] No se encontró LuzGlobal.");
+            Debug.LogWarning("[GameController] No se encontro LuzGlobal.");
         }
 
         minIntensity = 0f;
         cameraController = FindObjectOfType(typeof(CameraController)) as CameraController;
         if (cameraController == null)
         {
-            Debug.LogWarning("[GameController] No se encontró CameraController.");
+            Debug.LogWarning("[GameController] No se encontro CameraController.");
         }
 
         patronCoches();
 
-        //Las muertes se conservan entre escenas (CityScene -> FinalBossScene)
+        //Las muertes y los coleccionables se conservan entre escenas
+        //(CityScene -> FinalBossScene).
         if (!initialized)
         {
             numMuertes = 0;
             initialized = true;
         }
-
-        numColeccionables = 0;
 
         if (muertes != null)
         {
@@ -77,7 +77,9 @@ public class GameController : MonoBehaviour
 
         if (coleccionables != null)
         {
-            coleccionables.text = "";
+            coleccionables.text = numColeccionables > 0
+                ? numColeccionables.ToString()
+                : "";
         }
 
         controlAudio = GetComponent<AudioSource>();
@@ -244,11 +246,12 @@ public class GameController : MonoBehaviour
         }
     }
 
-    //Reinicia el contador de muertes al empezar una partida nueva
+    //Reinicia los contadores al empezar una partida nueva
     public static void ResetProgress()
     {
         initialized = false;
         numMuertes = 0;
+        numColeccionables = 0;
     }
 
     public void muerteJugador()
@@ -292,7 +295,7 @@ public class GameController : MonoBehaviour
         // encima del segundo. Se descartan y se reprograman desde el ultimo golpe.
         CancelarSonidosCampana();
 
-        //La música de entrada se sustituye por la de la pelea en el primer golpe.
+        //La musica de entrada se sustituye por la de la pelea en el primer golpe.
         if (volumenes == null)
         {
             volumenes = FindFirstObjectByType<ControladorVolumenes>();
@@ -377,7 +380,7 @@ public class GameController : MonoBehaviour
         AudioClip clip = ObtenerClip(ruta);
         if (clip == null)
         {
-            Debug.LogWarning("[GameController] No se encontró " + ruta);
+            Debug.LogWarning("[GameController] No se encontro " + ruta);
             return;
         }
 

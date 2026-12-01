@@ -15,7 +15,7 @@ public class Player : MonoBehaviour
     [SerializeField] private bool inmortal = false;   //Marcala en el Inspector para que el jugador no muera
 
     [Header("Respawn")]
-    [Tooltip("Segundos de invulnerabilidad después de morir. 0 = sin invulnerabilidad.")]
+    [Tooltip("Segundos de invulnerabilidad despues de morir. 0 = sin invulnerabilidad.")]
     [Min(0f)] [SerializeField] private float segundosInmortalidadTrasMuerte = 2f;
 
     public bool Inmortal
