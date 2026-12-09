@@ -42,7 +42,7 @@ Escenas excluidas de la build de demo: `ControlsScene` y `TutorialScene` (siguen
 
 ### Descargar y ejecutar la demo (Windows)
 - **Repositorio:** https://github.com/IvanGilC/spider-fake
-- **Descarga de demo (Release):** <!-- TODO: sustituir por el enlace real del Release cuando se publique --> `PENDIENTE - publicar GitHub Release y pegar aquí el enlace (ej.: https://github.com/IvanGilC/spider-fake/releases/latest)`
+- **Descarga de demo (Release):** https://github.com/IvanGilC/spider-fake/releases/tag/v0.1.0-demo
 
 Pasos para ejecutar la demo (cuando esté publicada):
 1. Descarga el ZIP de la demo desde la página de Releases.
@@ -139,7 +139,7 @@ Scenes excluded from the demo build: `ControlsScene` and `TutorialScene` (they r
 
 ### Download and run the demo (Windows)
 - **Repository:** https://github.com/IvanGilC/spider-fake
-- **Demo download (Release):** <!-- TODO: replace with the real Release link once published --> `PENDING - publish a GitHub Release and paste the link here (e.g. https://github.com/IvanGilC/spider-fake/releases/latest)`
+- **Demo download (Release):** https://github.com/IvanGilC/spider-fake/releases/tag/v0.1.0-demo
 
 Steps to run the demo (once published):
 1. Download the demo ZIP from the Releases page.
