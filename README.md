@@ -1,6 +1,6 @@
 # Spider-Man 2D (prototipo Unity)
 
-> **Nota / Note:** Este README se preparó para presentación en portafolio. Queda pendiente añadir capturas/GIF de gameplay (ver la sección correspondiente).
+> **Nota / Note:** Este README se preparó para presentación en portafolio e incluye capturas de gameplay del menú, la ciudad, el jefe final y el desenlace.
 
 ## Español
 
@@ -51,19 +51,15 @@ Pasos para ejecutar la demo:
 
 **Requisitos:** Windows 10/11 de 64 bits. No necesita instalación ni Unity (ZIP portable, sin instalador). Al no estar firmado, Windows SmartScreen puede mostrar un aviso: pulsa *Más información → Ejecutar de todas formas*.
 
-### Capturas / GIF de gameplay
-<!-- TODO: añade capturas o un GIF. No se incluyen imágenes inventadas. -->
-- [ ] Añadir captura del menú (`docs/screenshots/menu.png`)
-- [ ] Añadir captura de la escena de ciudad (`docs/screenshots/city.png`)
-- [ ] Añadir captura/GIF del jefe final (`docs/screenshots/boss.gif`)
+### Capturas de gameplay
 
-Ejemplo de formato (una vez añadidas):
+| Menú principal | Escena de ciudad |
+| --- | --- |
+| ![Menú principal](docs/screenshots/menu.png) | ![Escena de ciudad](docs/screenshots/city.png) |
 
-```md
-![Menú](docs/screenshots/menu.png)
-![Ciudad](docs/screenshots/city.png)
-![Jefe final](docs/screenshots/boss.gif)
-```
+| Jefe final (Venom) | Pantalla final |
+| --- | --- |
+| ![Jefe final](docs/screenshots/boss.png) | ![Pantalla final](docs/screenshots/end.png) |
 
 ### Mi contribución
 <!-- Información aportada por el autor del proyecto. -->
@@ -152,19 +148,15 @@ Steps to run the demo:
 
 **Requirements:** 64-bit Windows 10/11. No installation or Unity required (portable ZIP, no installer). The executable is unsigned, so Windows SmartScreen may show a warning: click *More info → Run anyway*.
 
-### Screenshots / gameplay GIF
-<!-- TODO: add screenshots or a GIF. No placeholder/fake images were invented. -->
-- [ ] Add menu screenshot (`docs/screenshots/menu.png`)
-- [ ] Add city scene screenshot (`docs/screenshots/city.png`)
-- [ ] Add final boss screenshot/GIF (`docs/screenshots/boss.gif`)
+### Screenshots
 
-Example format (after adding files):
+| Main menu | City scene |
+| --- | --- |
+| ![Main menu](docs/screenshots/menu.png) | ![City scene](docs/screenshots/city.png) |
 
-```md
-![Menu](docs/screenshots/menu.png)
-![City](docs/screenshots/city.png)
-![Final boss](docs/screenshots/boss.gif)
-```
+| Final boss (Venom) | Ending screen |
+| --- | --- |
+| ![Final boss](docs/screenshots/boss.png) | ![Ending screen](docs/screenshots/end.png) |
 
 ### My contribution
 <!-- Information provided by the project author. -->
