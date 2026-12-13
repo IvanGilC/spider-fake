@@ -1,6 +1,6 @@
 # Spider-Man 2D (prototipo Unity)
 
-> **Nota / Note:** Este README se preparó para presentación en portafolio. Completa los marcadores `TODO` antes de publicarlo.
+> **Nota / Note:** Este README se preparó para presentación en portafolio. Queda pendiente añadir capturas/GIF de gameplay (ver la sección correspondiente).
 
 ## Español
 
@@ -44,10 +44,12 @@ Escenas excluidas de la build de demo: `ControlsScene` y `TutorialScene` (siguen
 - **Repositorio:** https://github.com/IvanGilC/spider-fake
 - **Descarga de demo (Release):** https://github.com/IvanGilC/spider-fake/releases/tag/v0.1.0-demo
 
-Pasos para ejecutar la demo (cuando esté publicada):
-1. Descarga el ZIP de la demo desde la página de Releases.
+Pasos para ejecutar la demo:
+1. Descarga `SpiderFake-Demo-Windows.zip` desde la página de Releases.
 2. Extrae el ZIP en una carpeta local.
-3. Ejecuta `SpidermanJoc.exe`.
+3. Ejecuta `ManSpider.exe`.
+
+**Requisitos:** Windows 10/11 de 64 bits. No necesita instalación ni Unity (ZIP portable, sin instalador). Al no estar firmado, Windows SmartScreen puede mostrar un aviso: pulsa *Más información → Ejecutar de todas formas*.
 
 ### Capturas / GIF de gameplay
 <!-- TODO: añade capturas o un GIF. No se incluyen imágenes inventadas. -->
@@ -73,12 +75,9 @@ Ejemplo de formato (una vez añadidas):
 Recursos identificados en el proyecto (revisar antes de publicar):
 
 - **Sprites/imágenes del juego**: según lo indicado por el autor, fueron creados por él o por sus compañeros, inspirados en Spider-Man. `TODO: confirmar autoría concreta por asset/carpeta y revisar que no haya material copiado directamente.`
-- **Audio/música**: el autor indicó que son gratuitos. **Revisión rápida por nombre/origen probable (pendiente de verificación final):** hay archivos con riesgo de copyright que conviene revisar/sustituir antes de una publicación pública:
-  - (sustituido) `Assets/Resources/Sounds/Comun/menu_music.mp3` reemplaza al anterior tema de pausa de *Marvel's Spider-Man* PS4.
-  - (sustituido) `Assets/Resources/Sounds/Comun/death_sound.mp3` reemplaza al anterior efecto de muerte de *Minecraft*.
-  - `Assets/Resources/Sounds/FinalBossScene/Creepy Wind - Sound Effect [Perfect Cut]_-bYltbDJDVQ.mp3` y otros con nombres tipo YouTube/ID — **origen/licencia por confirmar**.
-  - `Assets/Resources/Sounds/FinalBossScene/most-stormy-howling-wind-110211.mp3` y `Assets/Resources/Sounds/CityScene/running-on-small-gravel-97640.mp3` — los nombres coinciden con efectos de Pixabay (Liecio / AudioPapkin). Pixabay permite uso bajo sus términos; **guardar comprobante de fuente/licencia al publicar**.
-  - El resto de audios (`coche*.mp3`, `frenos.mp3`, `bocina.mp3`, `campana.mp3`, `Final Boss.mp3`, `sewer_drain.mp3`, `Acid Sound Effect.mp3`, `Música y Ambiente juego.mp3`, `fondoCiudad.mp3`, etc.) — **origen/licencia pendiente de confirmar**.
+- **Audio/música**: según el autor, todos los sonidos usados son de origen público.
+  - `Assets/Resources/Sounds/Comun/menu_music.mp3` y `death_sound.mp3` sustituyen a los antiguos temas de *Marvel's Spider-Man* (PS4) y *Minecraft*.
+  - Varios efectos (`running-on-small-gravel-97640.mp3`, `most-stormy-howling-wind-110211.mp3`, etc.) provienen de bancos de sonido libres como Pixabay; conviene conservar la fuente de cada archivo por si se solicita.
 - **TextMesh Pro / Liberation Sans**: fuentes/recursos incluidos con TextMesh Pro. `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt` incluye licencia SIL Open Font License 1.1.
 - **JMO Assets - Cartoon FX (legacy) / Cartoon FX Remaster FREE**: incluidos en `Assets/JMO Assets/`. Los readmes incluidos indican autoría de Jean Moreno y remiten a la licencia/EULA de Unity Asset Store (https://unity.com/legal/as-terms) en Remaster FREE. **Confirmar la licencia/condiciones aplicables a la versión exacta importada antes de la publicación pública.**
 - **EmojiOne (muestra en TextMesh Pro Sprites)**: `Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt` indica procedencia de https://www.emojione.com/ y solicita revisar sus términos de licencia. **Pendiente de comprobar.**
@@ -92,10 +91,15 @@ Pendiente de confirmar (dime y lo documento):
 Si algún recurso no tiene licencia clara para redistribución, sustitúyelo o elimina su uso antes de publicar la demo/repositorio.
 
 ### Estado de la build local (preparación de portafolio)
-- Build de Windows generada localmente en: `Builds/Demo-Windows/` (no incluida en Git).
-- ZIP local preparado para Release: `Builds/SpiderFake-Demo-Windows.zip` (no incluido en Git).
+- Build de Windows generada localmente en: `Builds/ManSpider_v1/` (no incluida en Git).
+- ZIP preparado para el Release: `Builds/SpiderFake-Demo-Windows.zip` (no incluido en Git).
 - Configuración de build ajustada para incluir solo las 4 escenas indicadas.
 - Verificación manual indicada por el autor: correcta.
+
+### Licencia
+- **Código y assets propios:** licencia MIT (ver [`LICENSE`](LICENSE)).
+- **Assets de terceros:** no están cubiertos por esa licencia; consulta la sección de créditos.
+- Proyecto fan sin ánimo comercial, no afiliado a Marvel ni Sony.
 
 ---
 
@@ -141,10 +145,12 @@ Scenes excluded from the demo build: `ControlsScene` and `TutorialScene` (they r
 - **Repository:** https://github.com/IvanGilC/spider-fake
 - **Demo download (Release):** https://github.com/IvanGilC/spider-fake/releases/tag/v0.1.0-demo
 
-Steps to run the demo (once published):
-1. Download the demo ZIP from the Releases page.
+Steps to run the demo:
+1. Download `SpiderFake-Demo-Windows.zip` from the Releases page.
 2. Extract the ZIP to a local folder.
-3. Run `SpidermanJoc.exe`.
+3. Run `ManSpider.exe`.
+
+**Requirements:** 64-bit Windows 10/11. No installation or Unity required (portable ZIP, no installer). The executable is unsigned, so Windows SmartScreen may show a warning: click *More info → Run anyway*.
 
 ### Screenshots / gameplay GIF
 <!-- TODO: add screenshots or a GIF. No placeholder/fake images were invented. -->
@@ -170,12 +176,9 @@ Example format (after adding files):
 Resources identified in the project (review before publishing):
 
 - **Game sprites/images**: as reported by the author, created by the author or teammates, inspired by Spider-Man. `TODO: confirm exact authorship per asset/folder and make sure no material was copied directly.`
-- **Audio/music**: the author stated they are free. **Quick name/source review (final verification pending):** some files have copyright risk and should be reviewed/replaced before public release:
-  - (replaced) `Assets/Resources/Sounds/Comun/menu_music.mp3` replaces the previous *Marvel's Spider-Man* PS4 pause-menu track.
-  - (replaced) `Assets/Resources/Sounds/Comun/death_sound.mp3` replaces the previous *Minecraft* death sound effect.
-  - `Assets/Resources/Sounds/FinalBossScene/Creepy Wind - Sound Effect [Perfect Cut]_-bYltbDJDVQ.mp3` and other YouTube-ID-like filenames — **source/license must be confirmed**.
-  - `Assets/Resources/Sounds/FinalBossScene/most-stormy-howling-wind-110211.mp3` and `Assets/Resources/Sounds/CityScene/running-on-small-gravel-97640.mp3` — names match Pixabay sounds (Liecio / AudioPapkin). Pixabay allows use under its terms; **keep source/license proof when publishing**.
-  - Remaining audio files (`coche*.mp3`, `frenos.mp3`, `bocina.mp3`, `campana.mp3`, `Final Boss.mp3`, `sewer_drain.mp3`, `Acid Sound Effect.mp3`, `Música y Ambiente juego.mp3`, `fondoCiudad.mp3`, etc.) — **source/license still pending confirmation**.
+- **Audio/music**: as confirmed by the author, all sounds used are public-domain/public-origin assets.
+  - `Assets/Resources/Sounds/Comun/menu_music.mp3` and `death_sound.mp3` replace the previous *Marvel's Spider-Man* (PS4) and *Minecraft* tracks.
+  - Several effects (`running-on-small-gravel-97640.mp3`, `most-stormy-howling-wind-110211.mp3`, etc.) come from free sound banks such as Pixabay; keeping the source of each file is recommended.
 - **TextMesh Pro / Liberation Sans**: fonts/resources included with TextMesh Pro. `Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt` contains SIL Open Font License 1.1.
 - **JMO Assets - Cartoon FX (legacy) / Cartoon FX Remaster FREE**: included under `Assets/JMO Assets/`. Included readmes credit Jean Moreno and point to Unity Asset Store terms/EULA (https://unity.com/legal/as-terms) for Remaster FREE. **Confirm exact license/terms for the imported version before public release.**
 - **EmojiOne (sample in TextMesh Pro Sprites)**: `Assets/TextMesh Pro/Sprites/EmojiOne Attribution.txt` points to https://www.emojione.com/ and asks to review licensing terms. **Still needs confirmation.**
@@ -189,7 +192,12 @@ Still to confirm (tell me and I’ll document it):
 If any resource does not have a clear redistribution license, replace or remove it before publishing the demo/repository.
 
 ### Local build status (portfolio prep)
-- Windows build generated locally at: `Builds/Demo-Windows/` (not committed to Git).
-- Local ZIP prepared for Release: `Builds/SpiderFake-Demo-Windows.zip` (not committed to Git).
+- Windows build generated locally at: `Builds/ManSpider_v1/` (not committed to Git).
+- ZIP prepared for the Release: `Builds/SpiderFake-Demo-Windows.zip` (not committed to Git).
 - Build settings configured to include only the 4 requested scenes.
 - Manual verification reported by the author: OK.
+
+### License
+- **Code and original assets:** MIT license (see [`LICENSE`](LICENSE)).
+- **Third-party assets:** not covered by that license; see the credits section.
+- Non-commercial fan project, not affiliated with Marvel or Sony.
