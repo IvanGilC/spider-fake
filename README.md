@@ -1,7 +1,5 @@
 # Spider-Man 2D (prototipo Unity)
 
-> **Nota / Note:** Este README se preparó para presentación en portafolio e incluye capturas de gameplay del menú, la ciudad, el jefe final y el desenlace.
-
 ## Español
 
 ### Descripción
